@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuffView — Tăng tương tác Facebook &amp; TikTok</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f4f8;color:#1f2430;line-height:1.5}
+header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;padding:28px 16px 20px;text-align:center}
+header h1{font-size:28px;letter-spacing:.5px}
+header p{opacity:.9;margin-top:4px}
+header .stats{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 16px;font-size:14px}
+.stat b{display:block;font-size:20px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{border:1px solid #d7dbe7;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+.tab.active{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{font-size:18px;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d7dbe7;border-radius:10px;font-size:15px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #a78bfa;border-color:#6d28d9}
+button.btn{background:#6d28d9;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:16px;cursor:pointer;width:100%}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.btn2{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+.hint{font-size:13px;color:#6b7280;margin-top:6px}
+.err{color:#b91c1c;background:#fee2e2;border-radius:8px;padding:10px;margin-top:12px;font-size:14px}
+.okmsg{color:#065f46;background:#d1fae5;border-radius:8px;padding:10px;margin-top:12px;font-size:14px}
+.total{font-size:18px;font-weight:700;color:#6d28d9;margin-top:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fbtn{border:1px solid #d7dbe7;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.fbtn.active{background:#1f2430;color:#fff;border-color:#1f2430}
+.svc{border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px}
+.svc h3{font-size:16px}
+.svc .price{color:#6d28d9;font-weight:700;font-size:17px;margin-top:4px}
+.svc .meta{font-size:13px;color:#6b7280;margin-top:4px}
+.svc .desc{font-size:14px;color:#374151;margin-top:6px}
+.svc .row{display:flex;gap:8px;margin-top:10px}
+.badge{display:inline-block;font-size:12px;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 8px;margin-left:6px}
+.badge.manual{background:#fef3c7;color:#92400e}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #e5e7eb;padding:8px 6px;text-align:left;vertical-align:top}
+th{color:#6b7280;font-size:13px}
+.adminbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.adminbar h2{margin:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}
+.modal .box h2{margin-bottom:8px}
+footer{text-align:center;color:#6b7280;font-size:13px;padding:20px}
+code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:15px}
+.kv b{color:#6d28d9}
+@media(max-width:640px){header h1{font-size:22px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚀 BuffView</h1>
+  <p>Tăng view • follow • like • share Facebook &amp; TikTok — đơn tự chạy</p>
+  <div class="stats">
+    <div class="stat"><b id="statServices">…</b>dịch vụ</div>
+    <div class="stat"><b>24/7</b>hệ thống tự động</div>
+    <div class="stat"><b id="statAuto">…</b>đơn tự chạy</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab active" data-tab="price">📋 Bảng giá</div>
+    <div class="tab" data-tab="order">🛒 Đặt hàng</div>
+    <div class="tab" data-tab="track">🔍 Tra cứu đơn</div>
+    <div class="tab" data-tab="topup">💳 Nạp tiền</div>
+    <div class="tab" data-tab="admin" id="adminTab">🔐 Admin</div>
+  </div>
+
+  <!-- BẢNG GIÁ -->
+  <section id="tab-price">
+    <div class="card">
+      <div class="filters">
+        <button class="fbtn active" data-f="all">Tất cả</button>
+        <button class="fbtn" data-f="facebook">Facebook</button>
+        <button class="fbtn" data-f="tiktok">TikTok</button>
+        <button class="fbtn" data-f="muse">Tài khoản Muse</button>
+      </div>
+      <input id="searchSvc" placeholder="Tìm dịch vụ… (vd: view tiktok, follow facebook)">
+      <div id="svcList" style="margin-top:14px"><p class="hint">Đang tải bảng giá…</p></div>
+    </div>
+  </section>
+
+  <!-- ĐẶT HÀNG -->
+  <section id="tab-order" style="display:none">
+    <div class="card">
+      <h2>🛒 Đặt hàng</h2>
+      <label>Dịch vụ</label>
+      <select id="orderService"><option value="">— Đang tải dịch vụ… —</option></select>
+      <div id="svcInfo" class="hint"></div>
+      <label>Link bài viết / video / trang</label>
+      <input id="orderLink" placeholder="https://www.tiktok.com/@.../video/... hoặc link Facebook">
+      <label>Số lượng</label>
+      <input id="orderQty" type="number" min="1" placeholder="vd: 1000">
+      <div id="qtyHint" class="hint"></div>
+      <label>Ghi chú / nội dung bình luận (nếu dịch vụ bình luận theo nội dung)</label>
+      <input id="orderNote" placeholder="Không bắt buộc">
+      <div class="total" id="orderTotal"></div>
+      <div style="height:12px"></div>
+      <button class="btn" id="submitOrder">Đặt hàng ngay</button>
+      <div id="orderMsg"></div>
+      <div id="orderResult"></div>
+    </div>
+    <div class="card">
+      <h2>Cách mua hàng</h2>
+      <p style="font-size:14px">1. Chọn dịch vụ, dán link và nhập số lượng.<br>
+      2. Bấm <b>Đặt hàng ngay</b> — hệ thống tự đẩy đơn sang nhà cung cấp.<br>
+      3. Lưu lại <b>mã đơn</b> để tra cứu tiến độ ở tab <b>Tra cứu đơn</b>.<br>
+      4. Thanh toán theo hướng dẫn ở tab <b>Nạp tiền</b> và gửi mã đơn cho admin qua Telegram/Zalo để được xác nhận.</p>
+    </div>
+  </section>
+
+  <!-- TRA CỨU -->
+  <section id="tab-track" style="display:none">
+    <div class="card">
+      <h2>🔍 Tra cứu đơn hàng</h2>
+      <label>Mã đơn (vd: BV…)</label>
+      <input id="trackCode" placeholder="Nhập mã đơn">
+      <div style="height:12px"></div>
+      <button class="btn" id="trackBtn">Tra cứu</button>
+      <div id="trackResult"></div>
+    </div>
+  </section>
+
+  <!-- NẠP TIỀN -->
+  <section id="tab-topup" style="display:none">
+    <div class="card">
+      <h2>💳 Nạp tiền &amp; liên hệ</h2>
+      <div id="topupInfo"><p class="hint">Đang tải…</p></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="tab-admin" style="display:none">
+    <div class="card" id="adminLoginCard">
+      <h2>🔐 Khu vực Admin</h2>
+      <p class="hint" id="adminLoginHint">Đăng nhập để quản lý đơn, giá và kết nối SMMwiz.</p>
+      <label>Mật khẩu Admin</label>
+      <input id="adminPass" type="password" placeholder="Nhập mật khẩu Admin">
+      <div style="height:12px"></div>
+      <button class="btn" id="adminLoginBtn">Đăng nhập</button>
+      <div id="adminLoginMsg"></div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="card adminbar">
+        <h2>📊 Tổng quan</h2>
+        <div><button class="ghost" id="adminLogoutBtn">Đăng xuất</button></div>
+      </div>
+      <div class="card" id="adminOverview"><p class="hint">Đang tải…</p></div>
+      <div class="card">
+        <h2>📦 Đơn hàng mới nhất</h2>
+        <div style="overflow-x:auto"><table id="adminOrdersTable">
+          <thead><tr><th>Mã</th><th>Dịch vụ</th><th>Số lượng</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody><tr><td colspan="6" class="hint">Đang tải…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>🧩 Dịch vụ &amp; giá</h2>
+        <p class="hint">Đổi giá, số lượng tối thiểu/tối đa, hoặc mã dịch vụ SMMwiz (cột NCC). Bấm “Đồng bộ giá gốc” để lấy giá vốn + giá gợi ý từ SMMwiz.</p>
+        <button class="btn2" id="syncCostsBtn">Đồng bộ giá gốc từ SMMwiz</button>
+        <span id="syncCostsMsg" class="hint"></span>
+        <div style="overflow-x:auto;margin-top:10px"><table id="adminServicesTable">
+          <thead><tr><th>ID</th><th>Dịch vụ</th><th>Giá/1K</th><th>Min–Max</th><th>NCC</th><th>Giá vốn</th><th></th></tr></thead>
+          <tbody><tr><td colspan="7" class="hint">Đang tải…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>⚙️ Cài đặt</h2>
+        <label>API key SMMwiz (chỉ lưu trên máy chủ, không hiện ra ngoài)</label>
+        <input id="setKey" type="password" placeholder="Dán API key mới vào đây (để trống = giữ key cũ)">
+        <div class="hint" id="setKeyHint"></div>
+        <label>Telegram</label>
+        <input id="setTelegram" placeholder="@username">
+        <label>Zalo</label>
+        <input id="setZalo" placeholder="Số điện thoại Zalo">
+        <label>Thông tin thanh toán (hiện ở tab Nạp tiền)</label>
+        <textarea id="setPayment" rows="4" placeholder="VD: Ngân hàng… STK… / MoMo… / ZaloPay…"></textarea>
+        <label><input type="checkbox" id="setAutoPush" style="width:auto"> Tự động đẩy đơn sang SMMwiz khi khách đặt</label>
+        <div style="height:12px"></div>
+        <button class="btn" id="saveSettingsBtn">Lưu cài đặt</button>
+        <div id="saveSettingsMsg"></div>
+        <h2 style="margin-top:20px">Đổi mật khẩu Admin</h2>
+        <label>Mật khẩu hiện tại</label>
+        <input id="pwCurrent" type="password">
+        <label>Mật khẩu mới (ít nhất 6 ký tự)</label>
+        <input id="pwNext" type="password">
+        <div style="height:12px"></div>
+        <button class="btn2" id="changePwBtn">Đổi mật khẩu</button>
+        <div id="changePwMsg"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>BuffView • Đơn tự chạy qua SMMwiz • Liên hệ admin qua Telegram/Zalo ở tab Nạp tiền</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n ?? 0).toLocaleString('vi-VN');
+let SERVICES = [];
+let adminToken = localStorage.getItem('bv_admin_token') || '';
+let filterCat = 'all';
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach((t) => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+    t.classList.add('active');
+    ['price', 'order', 'track', 'topup', 'admin'].forEach((k) => {
+      $('tab-' + k).style.display = k === t.dataset.tab ? '' : 'none';
+    });
+    if (t.dataset.tab === 'admin') renderAdmin();
+  });
+});
+document.querySelectorAll('.fbtn').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    filterCat = b.dataset.f;
+    renderServices();
+  });
+});
+$('searchSvc').addEventListener('input', renderServices);
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json', ...(adminToken ? { 'x-admin-token': adminToken } : {}) }, ...opts });
+  return r.json();
+}
+
+function svcLabel(s) {
+  return `${s.name} — ${fmt(s.priceVnd)}đ/${s.unit}`;
+}
+
+async function loadServices() {
+  const j = await api('/api/services');
+  if (j.ok) {
+    SERVICES = j.services;
+    $('statServices').textContent = SERVICES.length;
+    renderServices();
+    const sel = $('orderService');
+    sel.innerHTML = '<option value="">— Chọn dịch vụ —</option>' +
+      ['facebook', 'tiktok', 'muse'].map((cat) => {
+        const items = SERVICES.filter((s) => s.category === cat);
+        if (!items.length) return '';
+        const label = cat === 'facebook' ? 'Facebook' : cat === 'tiktok' ? 'TikTok' : 'Tài khoản Muse';
+        return `<optgroup label="${label}">` + items.map((s) => `<option value="${s.id}">${svcLabel(s)}</option>`).join('') + '</optgroup>';
+      }).join('');
+  } else {
+    $('svcList').innerHTML = '<p class="err">Không tải được bảng giá, vui lòng tải lại trang.</p>';
+  }
+  const p = await api('/api/settings-public');
+  if (p.ok) {
+    $('statAuto').textContent = p.autoPush ? 'Bật' : 'Tắt';
+    $('topupInfo').innerHTML =
+      (p.telegram ? `<div class="kv"><span>Telegram</span><b>${p.telegram}</b></div>` : '') +
+      (p.zalo ? `<div class="kv"><span>Zalo</span><b>${p.zalo}</b></div>` : '') +
+      (p.paymentText ? `<div style="white-space:pre-wrap;margin-top:10px">${p.paymentText.replace(/</g, '&lt;')}</div>` :
+        '<p class="hint">Admin chưa cập nhật thông tin thanh toán — liên hệ admin qua Telegram/Zalo để được hướng dẫn.</p>');
+  }
+}
+
+function renderServices() {
+  const q = ($('searchSvc').value || '').toLowerCase();
+  const list = SERVICES.filter((s) => (filterCat === 'all' || s.category === filterCat) &&
+    (!q || (s.name + ' ' + s.description).toLowerCase().includes(q)));
+  $('svcList').innerHTML = list.length ? list.map((s) => `
+    <div class="svc">
+      <h3>${s.name}${s.manual ? '<span class="badge manual">Admin xử lý tay</span>' : ''}</h3>
+      <div class="price">${fmt(s.priceVnd)}đ / ${s.unit}</div>
+      <div class="meta">Tối thiểu ${fmt(s.minQty)} • Tối đa ${fmt(s.maxQty)} • Bắt đầu: ${s.startTime}${s.refill ? ' • Bảo hành refill' : ''}</div>
+      <div class="desc">${s.description}</div>
+      <div class="row"><button class="ghost" onclick="pickService(${s.id})">Đặt dịch vụ này</button></div>
+    </div>`).join('') : '<p class="hint">Không tìm thấy dịch vụ phù hợp.</p>';
+}
+function pickService(id) {
+  document.querySelector('[data-tab="order"]').click();
+  $('orderService').value = String(id);
+  updateOrderForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectedService() {
+  return SERVICES.find((s) => s.id === Number($('orderService').value));
+}
+function updateOrderForm() {
+  const s = selectedService();
+  const qty = parseInt($('orderQty').value, 10);
+  if (!s) { $('svcInfo').textContent = ''; $('qtyHint').textContent = ''; $('orderTotal').textContent = ''; return; }
+  $('svcInfo').textContent = `${s.description} Bắt đầu: ${s.startTime}${s.refill ? ' • Bảo hành refill' : ''}${s.manual ? ' • Dịch vụ này do admin xử lý thủ công.' : ''}`;
+  $('qtyHint').textContent = `Số lượng từ ${fmt(s.minQty)} đến ${fmt(s.maxQty)} (${s.unit}).`;
+  if (Number.isInteger(qty) && qty > 0) {
+    const total = s.unit === '1K' ? Math.round(s.priceVnd * qty / 1000) : s.priceVnd * qty;
+    $('orderTotal').textContent = 'Tổng tiền: ' + fmt(total) + 'đ';
+  } else $('orderTotal').textContent = '';
+}
+$('orderService').addEventListener('change', updateOrderForm);
+$('orderQty').addEventListener('input', updateOrderForm);
+
+$('submitOrder').addEventListener('click', async () => {
+  const s = selectedService();
+  $('orderMsg').innerHTML = ''; $('orderResult').innerHTML = '';
+  if (!s) { $('orderMsg').innerHTML = '<div class="err">Hãy chọn dịch vụ trước.</div>'; return; }
+  const btn = $('submitOrder');
+  btn.disabled = true; btn.textContent = 'Đang đặt đơn…';
+  try {
+    const j = await api('/api/orders', { method: 'POST', body: JSON.stringify({
+      serviceId: s.id, link: $('orderLink').value.trim(),
+      quantity: parseInt($('orderQty').value, 10), note: $('orderNote').value.trim(),
+    }) });
+    if (!j.ok) { $('orderMsg').innerHTML = `<div class="err">${j.error || 'Đặt đơn thất bại.'}</div>`; return; }
+    const o = j.order;
+    $('orderMsg').innerHTML = '<div class="okmsg">Đặt đơn thành công!</div>';
+    $('orderResult').innerHTML = `<div class="card" style="margin-top:12px">
+      <div class="kv"><span>Mã đơn</span><b>${o.code}</b></div>
+      <div class="kv"><span>Dịch vụ</span><span>${o.serviceName}</span></div>
+      <div class="kv"><span>Số lượng</span><span>${fmt(o.quantity)} ${o.unit}</span></div>
+      <div class="kv"><span>Tổng tiền</span><b>${fmt(o.totalVnd)}đ</b></div>
+      <div class="kv"><span>Trạng thái</span><b>${o.statusVi}</b></div>
+      ${o.providerOrderId ? `<div class="kv"><span>Mã SMMwiz</span><span>${o.providerOrderId}</span></div>` : ''}
+      ${o.providerError ? `<div class="err">${o.providerError}</div>` : ''}
+      <p class="hint" style="margin-top:8px">Lưu lại mã đơn <b>${o.code}</b> để tra cứu. Thanh toán theo tab Nạp tiền và gửi mã đơn cho admin để xác nhận.</p>
+      <button class="ghost" onclick="navigator.clipboard && navigator.clipboard.writeText('${o.code}')">Sao chép mã đơn</button>
+    </div>`;
+  } catch (e) {
+    $('orderMsg').innerHTML = '<div class="err">Lỗi mạng, vui lòng thử lại.</div>';
+  } finally { btn.disabled = false; btn.textContent = 'Đặt hàng ngay'; }
+});
+
+$('trackBtn').addEventListener('click', async () => {
+  const code = $('trackCode').value.trim().toUpperCase();
+  if (!code) return;
+  $('trackResult').innerHTML = '<p class="hint">Đang tra cứu…</p>';
+  const j = await api('/api/orders/' + encodeURIComponent(code));
+  if (!j.ok) { $('trackResult').innerHTML = `<div class="err">${j.error}</div>`; return; }
+  const o = j.order;
+  $('trackResult').innerHTML = `<div class="card" style="margin-top:12px">
+    <div class="kv"><span>Mã đơn</span><b>${o.code}</b></div>
+    <div class="kv"><span>Dịch vụ</span><span>${o.serviceName}</span></div>
+    <div class="kv"><span>Link</span><span style="word-break:break-all">${o.link.replace(/</g, '&lt;')}</span></div>
+    <div class="kv"><span>Số lượng</span><span>${fmt(o.quantity)} ${o.unit}</span></div>
+    <div class="kv"><span>Tổng tiền</span><b>${fmt(o.totalVnd)}đ</b></div>
+    <div class="kv"><span>Trạng thái</span><b>${o.statusVi}</b></div>
+    ${o.providerOrderId ? `<div class="kv"><span>Mã SMMwiz</span><span>${o.providerOrderId}</span></div>` : ''}
+    ${o.providerError ? `<div class="err">${o.providerError}</div>` : ''}
+    <p class="hint">Đặt lúc: ${new Date(o.createdAt).toLocaleString('vi-VN')}</p></div>`;
+});
+
+// ---------- Admin ----------
+async function renderAdmin() {
+  if (!adminToken) { $('adminLoginCard').style.display = ''; $('adminPanel').style.display = 'none'; return; }
+  const j = await api('/api/admin/overview');
+  if (!j.ok) {
+    adminToken = ''; localStorage.removeItem('bv_admin_token');
+    $('adminLoginCard').style.display = ''; $('adminPanel').style.display = 'none';
+    $('adminLoginMsg').innerHTML = '<div class="err">Phiên đăng nhập đã hết — đăng nhập lại.</div>';
+    return;
+  }
+  $('adminLoginCard').style.display = 'none'; $('adminPanel').style.display = '';
+  $('adminOverview').innerHTML = `
+    <div class="kv"><span>Tổng đơn</span><b>${j.totalOrders}</b></div>
+    <div class="kv"><span>Đơn chờ xử lý / lỗi</span><b>${j.pendingOrders}</b></div>
+    <div class="kv"><span>Đơn đang chạy</span><b>${j.runningOrders}</b></div>
+    <div class="kv"><span>Doanh thu (đơn đang chạy/hoàn thành)</span><b>${fmt(j.revenue)}đ</b></div>
+    <div class="kv"><span>Dịch vụ đã nối SMMwiz</span><b>${j.linkedCount}/${j.servicesCount}</b></div>
+    <div class="kv"><span>Số dư SMMwiz</span><b>${j.balance !== null ? j.balance + ' USD' : (j.balanceError || 'Chưa có API key')}</b></div>
+    <div class="kv"><span>API key hiện tại</span><b>${j.keyHint || 'Chưa có'}</b></div>
+    <div class="kv"><span>Tự động đẩy đơn</span><b>${j.autoPush ? 'Bật' : 'Tắt'}</b></div>`;
+  loadAdminOrders();
+  loadAdminServices();
+  loadAdminSettings();
+}
+async function loadAdminOrders() {
+  const j = await api('/api/admin/orders?limit=50');
+  const tb = document.querySelector('#adminOrdersTable tbody');
+  if (!j.ok) { tb.innerHTML = '<tr><td colspan="6" class="err">Không tải được đơn.</td></tr>'; return; }
+  tb.innerHTML = j.orders.length ? j.orders.map((o) => `<tr>
+    <td><b>${o.code}</b><br><span class="hint">${new Date(o.createdAt).toLocaleString('vi-VN')}</span></td>
+    <td>${o.serviceName}<br><span class="hint" style="word-break:break-all">${o.link.replace(/</g, '&lt;')}</span></td>
+    <td>${fmt(o.quantity)} ${o.unit}</td><td>${fmt(o.totalVnd)}đ</td>
+    <td>${o.statusVi}${o.providerOrderId ? `<br><span class="hint">#${o.providerOrderId}</span>` : ''}${o.providerError ? `<br><span style="color:#b91c1c">${o.providerError}</span>` : ''}</td>
+    <td style="white-space:nowrap">
+      ${['pending', 'failed', 'manual'].includes(o.status) ? `<button class="btn2" onclick="adminPush('${o.code}',this)">Đẩy đơn</button> ` : ''}
+      ${o.providerOrderId ? `<button class="ghost" onclick="adminRefresh('${o.code}',this)">Cập nhật</button>` : ''}
+    </td></tr>`).join('') : '<tr><td colspan="6" class="hint">Chưa có đơn nào.</td></tr>';
+}
+async function adminPush(code, btn) {
+  btn.disabled = true;
+  const j = await api(`/api/admin/orders/${code}/push`, { method: 'POST', body: '{}' });
+  alert(j.ok ? 'Đã đẩy đơn sang SMMwiz.' : ('Không đẩy được: ' + (j.error || '')));
+  loadAdminOrders();
+}
+async function adminRefresh(code, btn) {
+  btn.disabled = true;
+  const j = await api(`/api/admin/orders/${code}/refresh`, { method: 'POST', body: '{}' });
+  if (!j.ok) alert('Không cập nhật được: ' + (j.error || ''));
+  loadAdminOrders();
+}
+async function loadAdminServices() {
+  const j = await api('/api/admin/services');
+  const tb = document.querySelector('#adminServicesTable tbody');
+  if (!j.ok) { tb.innerHTML = '<tr><td colspan="7" class="err">Không tải được dịch vụ.</td></tr>'; return; }
+  tb.innerHTML = j.services.map((s) => `<tr>
+    <td>${s.id}</td><td>${s.name}</td>
+    <td><input style="width:100px" value="${s.priceVnd}" id="price-${s.id}"></td>
+    <td><input style="width:70px" value="${s.minQty}" id="min-${s.id}"> – <input style="width:80px" value="${s.maxQty}" id="max-${s.id}"></td>
+    <td><input style="width:90px" value="${s.providerServiceId ?? ''}" id="prov-${s.id}" placeholder="trống = tay"></td>
+    <td>${s.costVnd ? fmt(s.costVnd) + 'đ' : '—'}${s.suggestedPriceVnd ? `<br><span class="hint">Gợi ý: ${fmt(s.suggestedPriceVnd)}đ</span>` : ''}</td>
+    <td><button class="btn2" onclick="saveService(${s.id},this)">Lưu</button></td></tr>`).join('');
+}
+async function saveService(id, btn) {
+  btn.disabled = true;
+  const j = await api(`/api/admin/services/${id}`, { method: 'PUT', body: JSON.stringify({
+    priceVnd: parseInt($('price-' + id).value, 10),
+    minQty: parseInt($('min-' + id).value, 10),
+    maxQty: parseInt($('max-' + id).value, 10),
+    providerServiceId: $('prov-' + id).value.trim() === '' ? null : parseInt($('prov-' + id).value, 10),
+  }) });
+  if (!j.ok) alert('Không lưu được: ' + (j.error || ''));
+  loadAdminServices(); loadServices();
+}
+async function loadAdminSettings() {
+  const j = await api('/api/admin/settings');
+  if (!j.ok) return;
+  const s = j.settings;
+  $('setTelegram').value = s.telegram; $('setZalo').value = s.zalo;
+  $('setPayment').value = s.paymentText; $('setAutoPush').checked = s.autoPush;
+  $('setKeyHint').textContent = s.hasKey ? ('API key hiện tại: ' + s.keyHint + ' — để trống ô trên nếu không đổi key.') : 'Chưa có API key — dán key SMMwiz vào ô trên để đơn tự chạy.';
+}
+$('adminLoginBtn').addEventListener('click', async () => {
+  const pw = $('adminPass').value;
+  if (pw.length < 6) { $('adminLoginMsg').innerHTML = '<div class="err">Mật khẩu ít nhất 6 ký tự.</div>'; return; }
+  let j = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: pw }) });
+  if (!j.ok && j.needsSetup) {
+    j = await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ password: pw }) });
+    if (j.ok) $('adminLoginMsg').innerHTML = '<div class="okmsg">Đã tạo mật khẩu Admin — nhớ lưu lại mật khẩu này.</div>';
+  }
+  if (!j.ok) { $('adminLoginMsg').innerHTML = `<div class="err">${j.error || 'Đăng nhập thất bại.'}</div>`; return; }
+  adminToken = j.token;
+  localStorage.setItem('bv_admin_token', adminToken);
+  $('adminPass').value = '';
+  renderAdmin();
+});
+$('adminLogoutBtn').addEventListener('click', async () => {
+  await api('/api/admin/logout', { method: 'POST', body: '{}' });
+  adminToken = ''; localStorage.removeItem('bv_admin_token');
+  renderAdmin();
+});
+$('saveSettingsBtn').addEventListener('click', async () => {
+  const j = await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({
+    smmwizKey: $('setKey').value.trim(), telegram: $('setTelegram').value.trim(),
+    zalo: $('setZalo').value.trim(), paymentText: $('setPayment').value,
+    autoPush: $('setAutoPush').checked,
+  }) });
+  $('saveSettingsMsg').innerHTML = j.ok ? '<div class="okmsg">Đã lưu cài đặt.</div>' : `<div class="err">${j.error || 'Không lưu được.'}</div>`;
+  if (j.ok) { $('setKey').value = ''; loadAdminSettings(); renderAdmin(); }
+});
+$('changePwBtn').addEventListener('click', async () => {
+  const j = await api('/api/admin/change-password', { method: 'POST', body: JSON.stringify({ current: $('pwCurrent').value, next: $('pwNext').value }) });
+  if (j.ok) {
+    adminToken = j.token; localStorage.setItem('bv_admin_token', adminToken);
+    $('changePwMsg').innerHTML = '<div class="okmsg">Đã đổi mật khẩu.</div>';
+    $('pwCurrent').value = ''; $('pwNext').value = '';
+  } else $('changePwMsg').innerHTML = `<div class="err">${j.error || 'Không đổi được.'}</div>`;
+});
+$('syncCostsBtn').addEventListener('click', async () => {
+  $('syncCostsMsg').textContent = 'Đang đồng bộ…';
+  const j = await api('/api/admin/sync-costs', { method: 'POST', body: '{}' });
+  $('syncCostsMsg').textContent = j.ok ? `Đã đồng bộ ${j.providerCount} dịch vụ SMMwiz, cập nhật giá vốn cho ${j.updated} dịch vụ.` : ('Lỗi: ' + (j.error || ''));
+  if (j.ok) loadAdminServices();
+});
+
+loadServices();
+</script>
+</body>
+</html>
