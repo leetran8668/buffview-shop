@@ -158,23 +158,6 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
       </div>
       <div class="card" id="adminOverview"><p class="hint">Đang tải…</p></div>
       <div class="card">
-        <h2>📦 Đơn hàng mới nhất</h2>
-        <div style="overflow-x:auto"><table id="adminOrdersTable">
-          <thead><tr><th>Mã</th><th>Dịch vụ</th><th>Số lượng</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead>
-          <tbody><tr><td colspan="6" class="hint">Đang tải…</td></tr></tbody>
-        </table></div>
-      </div>
-      <div class="card">
-        <h2>🧩 Dịch vụ &amp; giá</h2>
-        <p class="hint">Đổi giá, số lượng tối thiểu/tối đa, hoặc mã dịch vụ SMMwiz (cột NCC). Bấm “Đồng bộ giá gốc” để lấy giá vốn + giá gợi ý từ SMMwiz.</p>
-        <button class="btn2" id="syncCostsBtn">Đồng bộ giá gốc từ SMMwiz</button>
-        <span id="syncCostsMsg" class="hint"></span>
-        <div style="overflow-x:auto;margin-top:10px"><table id="adminServicesTable">
-          <thead><tr><th>ID</th><th>Dịch vụ</th><th>Giá/1K</th><th>Min–Max</th><th>NCC</th><th>Giá vốn</th><th></th></tr></thead>
-          <tbody><tr><td colspan="7" class="hint">Đang tải…</td></tr></tbody>
-        </table></div>
-      </div>
-      <div class="card">
         <h2>⚙️ Cài đặt</h2>
         <label>API key SMMwiz (chỉ lưu trên máy chủ, không hiện ra ngoài)</label>
         <input id="setKey" type="password" placeholder="Dán API key mới vào đây (để trống = giữ key cũ)">
@@ -197,6 +180,23 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
         <div style="height:12px"></div>
         <button class="btn2" id="changePwBtn">Đổi mật khẩu</button>
         <div id="changePwMsg"></div>
+      </div>
+      <div class="card">
+        <h2>📦 Đơn hàng mới nhất</h2>
+        <div style="overflow-x:auto"><table id="adminOrdersTable">
+          <thead><tr><th>Mã</th><th>Dịch vụ</th><th>Số lượng</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody><tr><td colspan="6" class="hint">Đang tải…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>🧩 Dịch vụ &amp; giá</h2>
+        <p class="hint">Đổi giá, số lượng tối thiểu/tối đa, hoặc mã dịch vụ SMMwiz (cột NCC). Bấm “Đồng bộ giá gốc” để lấy giá vốn + giá gợi ý từ SMMwiz.</p>
+        <button class="btn2" id="syncCostsBtn">Đồng bộ giá gốc từ SMMwiz</button>
+        <span id="syncCostsMsg" class="hint"></span>
+        <div style="overflow-x:auto;margin-top:10px"><table id="adminServicesTable">
+          <thead><tr><th>ID</th><th>Dịch vụ</th><th>Giá/1K</th><th>Min–Max</th><th>NCC</th><th>Giá vốn</th><th></th></tr></thead>
+          <tbody><tr><td colspan="7" class="hint">Đang tải…</td></tr></tbody>
+        </table></div>
       </div>
     </div>
   </section>
