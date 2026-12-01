@@ -3,68 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BuffView — Tăng tương tác Facebook &amp; TikTok</title>
+<title>BuffView — Tăng tương tác Facebook &amp; TikTok tự động</title>
+<meta name="description" content="BuffView — Tăng view, follow, like, share Facebook & TikTok. Hệ thống tự động 24/7, bắt đầu nhanh, bảo hành refill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f4f8;color:#1f2430;line-height:1.5}
-header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;padding:28px 16px 20px;text-align:center}
-header h1{font-size:28px;letter-spacing:.5px}
-header p{opacity:.9;margin-top:4px}
-header .stats{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.stat{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 16px;font-size:14px}
-.stat b{display:block;font-size:20px}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.tab{border:1px solid #d7dbe7;background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
-.tab.active{background:#6d28d9;color:#fff;border-color:#6d28d9}
-.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.card h2{font-size:18px;margin-bottom:12px}
+:root{
+  --violet:#7c3aed;--violet-d:#5b21b6;--blue:#2563eb;--ink:#171a26;--muted:#667085;
+  --line:#e7e9f0;--bg:#f5f6fb;--green:#059669;--green-bg:#d1fae5;--amber:#92400e;--amber-bg:#fef3c7;
+  --fb:#1877f2;--tt:#010101;--tt-pink:#fe2c55;
+}
+body{font-family:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--violet)}
+/* ---------- Hero ---------- */
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 45%,#2563eb 100%);color:#fff;padding:44px 16px 34px;text-align:center}
+header::before,header::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+header::before{width:340px;height:340px;top:-160px;left:-90px}
+header::after{width:260px;height:260px;bottom:-140px;right:-70px}
+header .inner{position:relative;z-index:1;max-width:980px;margin:0 auto}
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.4px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 16px;border-radius:999px}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.3)}
+header h1{font-size:34px;font-weight:900;line-height:1.2;margin:18px 0 8px}
+header h1 .hl{color:#fde68a}
+header p.sub{font-size:16px;opacity:.92;max-width:640px;margin:0 auto}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600}
+header .stats{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 22px;min-width:120px}
+.stat b{display:block;font-size:24px;font-weight:800}
+.stat span{font-size:13px;opacity:.9}
+/* ---------- Layout ---------- */
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;margin:0 -16px;padding:12px 16px;background:rgba(245,246,251,.92);backdrop-filter:blur(8px)}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 17px;cursor:pointer;font-size:15px;font-weight:600;transition:.15s}
+.tab:hover{border-color:var(--violet);color:var(--violet)}
+.tab.active{background:var(--violet);color:#fff;border-color:var(--violet);box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 1px 6px rgba(16,24,40,.05)}
+.card h2{font-size:19px;font-weight:800;margin-bottom:12px}
+.section-head{margin:26px 0 14px}
+.section-head .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--violet)}
+.section-head h2{font-size:22px;font-weight:800;margin-top:4px}
+.section-head p{color:var(--muted);font-size:14.5px;margin-top:4px}
+/* ---------- Trust ---------- */
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.trust{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:0 1px 6px rgba(16,24,40,.05)}
+.trust .ic{font-size:26px}
+.trust h3{font-size:15.5px;font-weight:700;margin:8px 0 4px}
+.trust p{font-size:13.5px;color:var(--muted)}
+/* ---------- Forms ---------- */
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d7dbe7;border-radius:10px;font-size:15px;background:#fff}
-input:focus,select:focus,textarea:focus{outline:2px solid #a78bfa;border-color:#6d28d9}
-button.btn{background:#6d28d9;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:16px;cursor:pointer;width:100%}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #d7dbe7;border-radius:11px;font-size:15px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #c4b5fd;border-color:var(--violet)}
+button.btn{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(124,58,237,.3);transition:.15s}
+button.btn:hover{filter:brightness(1.07)}
 button.btn:disabled{opacity:.5;cursor:not-allowed}
-button.btn2{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-button.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-button.danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-.hint{font-size:13px;color:#6b7280;margin-top:6px}
-.err{color:#b91c1c;background:#fee2e2;border-radius:8px;padding:10px;margin-top:12px;font-size:14px}
-.okmsg{color:#065f46;background:#d1fae5;border-radius:8px;padding:10px;margin-top:12px;font-size:14px}
-.total{font-size:18px;font-weight:700;color:#6d28d9;margin-top:12px}
+button.btn2{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer}
+button.ghost{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer}
+button.danger{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:9px;padding:9px 15px;font-size:14px;cursor:pointer}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.err{color:#b91c1c;background:#fee2e2;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.okmsg{color:#065f46;background:var(--green-bg);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.total{font-size:19px;font-weight:800;color:var(--violet);margin-top:12px}
+.trustline{text-align:center;font-size:13.5px;color:var(--muted);margin-top:10px}
+/* ---------- Services ---------- */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.fbtn{border:1px solid #d7dbe7;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
-.fbtn.active{background:#1f2430;color:#fff;border-color:#1f2430}
-.svc{border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px}
-.svc h3{font-size:16px}
-.svc .price{color:#6d28d9;font-weight:700;font-size:17px;margin-top:4px}
-.svc .meta{font-size:13px;color:#6b7280;margin-top:4px}
-.svc .desc{font-size:14px;color:#374151;margin-top:6px}
-.svc .row{display:flex;gap:8px;margin-top:10px}
-.badge{display:inline-block;font-size:12px;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:2px 8px;margin-left:6px}
-.badge.manual{background:#fef3c7;color:#92400e}
+.fbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;cursor:pointer;font-size:14px;font-weight:600}
+.fbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.svc{border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:14px;padding:16px;margin-bottom:12px;background:#fff;transition:.15s}
+.svc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,24,40,.1)}
+.svc.fb{border-left-color:var(--fb)}
+.svc.tt{border-left-color:var(--tt)}
+.svc.muse{border-left-color:var(--violet)}
+.svc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.svc h3{font-size:16.5px;font-weight:700}
+.svc .plat{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.svc .price{color:var(--violet);font-weight:800;font-size:19px;margin-top:6px;white-space:nowrap}
+.svc .price small{font-size:13px;color:var(--muted);font-weight:600}
+.svc .meta{font-size:13px;color:var(--muted);margin-top:5px}
+.svc .desc{font-size:14px;color:#374151;margin-top:7px}
+.svc .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.badge.auto{background:var(--green-bg);color:#065f46}
+.badge.refill{background:#ede9fe;color:#5b21b6}
+.badge.manual{background:var(--amber-bg);color:var(--amber)}
+/* ---------- Steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{background:#f8f7ff;border:1px solid #e9e4fb;border-radius:14px;padding:16px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:8px}
+.step h3{font-size:15px;margin-bottom:4px}
+.step p{font-size:13.5px;color:var(--muted)}
+/* ---------- Tables / admin ---------- */
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid #e5e7eb;padding:8px 6px;text-align:left;vertical-align:top}
-th{color:#6b7280;font-size:13px}
+th{color:var(--muted);font-size:13px}
 .adminbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .adminbar h2{margin:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal .box{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}
 .modal .box h2{margin-bottom:8px}
-footer{text-align:center;color:#6b7280;font-size:13px;padding:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px 30px}
+footer b{color:var(--ink)}
 code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:15px}
-.kv b{color:#6d28d9}
-@media(max-width:640px){header h1{font-size:22px}.wrap{padding:10px}}
+.kv b{color:var(--violet)}
+@media(max-width:640px){
+  header{padding:34px 16px 26px}
+  header h1{font-size:25px}
+  .trust-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .stat{min-width:100px;padding:8px 14px}
+  .stat b{font-size:20px}
+  .tabs{margin:0 -10px;padding:10px}
+  .wrap{padding:0 10px 30px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>🚀 BuffView</h1>
-  <p>Tăng view • follow • like • share Facebook &amp; TikTok — đơn tự chạy</p>
-  <div class="stats">
-    <div class="stat"><b id="statServices">…</b>dịch vụ</div>
-    <div class="stat"><b>24/7</b>hệ thống tự động</div>
-    <div class="stat"><b id="statAuto">…</b>đơn tự chạy</div>
+  <div class="inner">
+    <div class="logo"><span class="dot"></span>BUFFVIEW • HỆ THỐNG TỰ ĐỘNG</div>
+    <h1>Tăng tương tác Facebook &amp; TikTok<br><span class="hl">nhanh — an toàn — tự động 24/7</span></h1>
+    <p class="sub">Tăng view, follow, like, share, bình luận với giá tốt nhất. Đặt đơn xong hệ thống tự chạy, tra cứu tiến độ bất cứ lúc nào.</p>
+    <div class="chips">
+      <span class="chip">🔒 Đặt đơn an toàn</span>
+      <span class="chip">⚡ Bắt đầu trong vài phút</span>
+      <span class="chip">🔄 Bảo hành refill</span>
+      <span class="chip">💬 Hỗ trợ Telegram / Zalo</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statServices">…</b><span>dịch vụ đang chạy</span></div>
+      <div class="stat" id="statOrdersBox" style="display:none"><b id="statOrders">…</b><span>đơn đã xử lý</span></div>
+      <div class="stat"><b>24/7</b><span>hệ thống tự động</span></div>
+    </div>
   </div>
 </header>
 
@@ -77,8 +149,25 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     <div class="tab" data-tab="admin" id="adminTab">🔐 Admin</div>
   </div>
 
+  <!-- TIN CẬY -->
+  <div class="section-head">
+    <div class="eyebrow">Vì sao chọn BuffView</div>
+    <h2>Mua tương tác mà không lo lắng</h2>
+  </div>
+  <div class="trust-grid">
+    <div class="trust"><div class="ic">🤖</div><h3>Tự động 24/7</h3><p>Đặt đơn xong hệ thống tự đẩy sang nhà cung cấp, không cần chờ admin online.</p></div>
+    <div class="trust"><div class="ic">⚡</div><h3>Bắt đầu nhanh</h3><p>Phần lớn dịch vụ bắt đầu chạy trong vài phút sau khi đặt đơn.</p></div>
+    <div class="trust"><div class="ic">🔄</div><h3>Bảo hành refill</h3><p>Nhiều dịch vụ có bảo hành refill — tụt bao nhiêu bù bấy nhiêu trong thời gian bảo hành.</p></div>
+    <div class="trust"><div class="ic">💬</div><h3>Hỗ trợ thật</h3><p>Đơn lỗi được hỗ trợ xử lý. Liên hệ admin qua Telegram / Zalo ở tab Nạp tiền.</p></div>
+  </div>
+
   <!-- BẢNG GIÁ -->
   <section id="tab-price">
+    <div class="section-head">
+      <div class="eyebrow">Bảng giá</div>
+      <h2>Chọn dịch vụ bạn cần</h2>
+      <p>Giá niêm yết theo 1.000 đơn vị (hoặc theo tài khoản/gói). Bấm “Đặt dịch vụ này” để mua ngay.</p>
+    </div>
     <div class="card">
       <div class="filters">
         <button class="fbtn active" data-f="all">Tất cả</button>
@@ -93,6 +182,11 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 
   <!-- ĐẶT HÀNG -->
   <section id="tab-order" style="display:none">
+    <div class="section-head">
+      <div class="eyebrow">Đặt hàng</div>
+      <h2>Mua trong 30 giây</h2>
+      <p>Chọn dịch vụ, dán link, nhập số lượng — hệ thống tự chạy, không cần chờ ai xác nhận.</p>
+    </div>
     <div class="card">
       <h2>🛒 Đặt hàng</h2>
       <label>Dịch vụ</label>
@@ -108,20 +202,27 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
       <div class="total" id="orderTotal"></div>
       <div style="height:12px"></div>
       <button class="btn" id="submitOrder">Đặt hàng ngay</button>
+      <div class="trustline">🔒 Đơn được đẩy tự động qua hệ thống • Lưu mã đơn để tra cứu tiến độ bất cứ lúc nào</div>
       <div id="orderMsg"></div>
       <div id="orderResult"></div>
     </div>
     <div class="card">
-      <h2>Cách mua hàng</h2>
-      <p style="font-size:14px">1. Chọn dịch vụ, dán link và nhập số lượng.<br>
-      2. Bấm <b>Đặt hàng ngay</b> — hệ thống tự đẩy đơn sang nhà cung cấp.<br>
-      3. Lưu lại <b>mã đơn</b> để tra cứu tiến độ ở tab <b>Tra cứu đơn</b>.<br>
-      4. Thanh toán theo hướng dẫn ở tab <b>Nạp tiền</b> và gửi mã đơn cho admin qua Telegram/Zalo để được xác nhận.</p>
+      <h2>Quy trình mua hàng</h2>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Chọn &amp; đặt đơn</h3><p>Chọn dịch vụ, dán link và nhập số lượng rồi bấm Đặt hàng ngay.</p></div>
+        <div class="step"><div class="n">2</div><h3>Hệ thống tự chạy</h3><p>Đơn được đẩy tự động sang nhà cung cấp và bắt đầu chạy trong vài phút.</p></div>
+        <div class="step"><div class="n">3</div><h3>Tra cứu &amp; thanh toán</h3><p>Lưu mã đơn để tra cứu ở tab Tra cứu đơn. Thanh toán theo tab Nạp tiền và gửi mã đơn cho admin để xác nhận.</p></div>
+      </div>
     </div>
   </section>
 
   <!-- TRA CỨU -->
   <section id="tab-track" style="display:none">
+    <div class="section-head">
+      <div class="eyebrow">Tra cứu đơn</div>
+      <h2>Đơn của bạn đang ở đâu?</h2>
+      <p>Nhập mã đơn (vd: BV…) để xem trạng thái theo thời gian thực.</p>
+    </div>
     <div class="card">
       <h2>🔍 Tra cứu đơn hàng</h2>
       <label>Mã đơn (vd: BV…)</label>
@@ -134,6 +235,11 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 
   <!-- NẠP TIỀN -->
   <section id="tab-topup" style="display:none">
+    <div class="section-head">
+      <div class="eyebrow">Nạp tiền &amp; liên hệ</div>
+      <h2>Thanh toán &amp; hỗ trợ</h2>
+      <p>Thanh toán theo thông tin bên dưới và gửi mã đơn cho admin để được xác nhận nhanh nhất.</p>
+    </div>
     <div class="card">
       <h2>💳 Nạp tiền &amp; liên hệ</h2>
       <div id="topupInfo"><p class="hint">Đang tải…</p></div>
@@ -201,7 +307,7 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     </div>
   </section>
 </div>
-<footer>BuffView • Đơn tự chạy qua SMMwiz • Liên hệ admin qua Telegram/Zalo ở tab Nạp tiền</footer>
+<footer><b>BuffView</b> • Tăng tương tác Facebook &amp; TikTok — hệ thống tự động 24/7<br>Liên hệ admin qua Telegram / Zalo ở tab Nạp tiền</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -259,13 +365,24 @@ async function loadServices() {
   }
   const p = await api('/api/settings-public');
   if (p.ok) {
-    $('statAuto').textContent = p.autoPush ? 'Bật' : 'Tắt';
     $('topupInfo').innerHTML =
       (p.telegram ? `<div class="kv"><span>Telegram</span><b>${p.telegram}</b></div>` : '') +
       (p.zalo ? `<div class="kv"><span>Zalo</span><b>${p.zalo}</b></div>` : '') +
       (p.paymentText ? `<div style="white-space:pre-wrap;margin-top:10px">${p.paymentText.replace(/</g, '&lt;')}</div>` :
         '<p class="hint">Admin chưa cập nhật thông tin thanh toán — liên hệ admin qua Telegram/Zalo để được hướng dẫn.</p>');
   }
+  // Số đơn thật — chỉ hiện khi đã có đơn.
+  try {
+    const st = await api('/api/stats-public');
+    if (st.ok && st.totalOrders > 0) {
+      $('statOrders').textContent = fmt(st.totalOrders);
+      $('statOrdersBox').style.display = '';
+    }
+  } catch (e) { /* số liệu là phần phụ, lỗi thì ẩn đi */ }
+}
+
+function platLabel(cat) {
+  return cat === 'facebook' ? 'Facebook' : cat === 'tiktok' ? 'TikTok' : 'Tài khoản Muse';
 }
 
 function renderServices() {
@@ -273,12 +390,21 @@ function renderServices() {
   const list = SERVICES.filter((s) => (filterCat === 'all' || s.category === filterCat) &&
     (!q || (s.name + ' ' + s.description).toLowerCase().includes(q)));
   $('svcList').innerHTML = list.length ? list.map((s) => `
-    <div class="svc">
-      <h3>${s.name}${s.manual ? '<span class="badge manual">Admin xử lý tay</span>' : ''}</h3>
-      <div class="price">${fmt(s.priceVnd)}đ / ${s.unit}</div>
-      <div class="meta">Tối thiểu ${fmt(s.minQty)} • Tối đa ${fmt(s.maxQty)} • Bắt đầu: ${s.startTime}${s.refill ? ' • Bảo hành refill' : ''}</div>
+    <div class="svc ${s.category}">
+      <div class="top">
+        <div>
+          <div class="plat">${platLabel(s.category)}</div>
+          <h3>${s.name}</h3>
+        </div>
+        <div class="price">${fmt(s.priceVnd)}đ <small>/ ${s.unit}</small></div>
+      </div>
+      <div class="meta">Tối thiểu ${fmt(s.minQty)} • Tối đa ${fmt(s.maxQty)} • Bắt đầu: ${s.startTime}</div>
       <div class="desc">${s.description}</div>
-      <div class="row"><button class="ghost" onclick="pickService(${s.id})">Đặt dịch vụ này</button></div>
+      <div class="row">
+        ${s.manual ? '<span class="badge manual">🛠 Admin xử lý tay</span>' : '<span class="badge auto">⚡ Tự động</span>'}
+        ${s.refill ? '<span class="badge refill">🔄 Bảo hành refill</span>' : ''}
+        <button class="ghost" onclick="pickService(${s.id})">Đặt dịch vụ này →</button>
+      </div>
     </div>`).join('') : '<p class="hint">Không tìm thấy dịch vụ phù hợp.</p>';
 }
 function pickService(id) {

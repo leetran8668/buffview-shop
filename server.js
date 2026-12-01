@@ -184,6 +184,18 @@ app.get('/api/settings-public', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: 'Không tải được cài đặt.' }); }
 });
 
+// Số liệu thật hiển thị công khai trên trang chủ (chỉ hiện số đơn khi > 0).
+app.get('/api/stats-public', async (req, res) => {
+  try {
+    const orders = await readOrders();
+    res.json({
+      ok: true,
+      totalOrders: orders.length,
+      doneOrders: orders.filter((o) => ['running', 'completed', 'partial'].includes(o.status)).length,
+    });
+  } catch (e) { res.status(500).json({ ok: false, error: 'Không tải được số liệu.' }); }
+});
+
 app.post('/api/orders', async (req, res) => {
   try {
     const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
