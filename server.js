@@ -8,7 +8,8 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-app.use(express.json({ limit: '200kb' }));
+// verify: giữ lại raw body để SePay HMAC-SHA256 xác thực chữ ký webhook.
+app.use(express.json({ limit: '200kb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 // Frontend is a single file at the repo root (no static dir, so server files
 // are never exposed as downloads).
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
@@ -105,10 +106,22 @@ function requireAdmin(req, res, next) {
 
 // ---------- Helpers ----------
 const STATUS_VI = {
-  pending: 'Chờ đẩy', manual: 'Chờ admin xử lý', running: 'Đang chạy',
+  pending: 'Chờ thanh toán', manual: 'Chờ admin xử lý', running: 'Đang chạy',
   partial: 'Hoàn thành một phần', completed: 'Hoàn thành',
   canceled: 'Đã huỷ', failed: 'Lỗi',
 };
+// Trạng thái thanh toán (tách riêng khỏi trạng thái chạy đơn).
+const PAYMENT_STATUS_VI = {
+  unpaid: 'Chờ thanh toán',
+  paid: 'Đã thanh toán',
+  underpaid: 'Thiếu tiền — chờ xử lý',
+};
+// Đơn cũ (tạo trước khi có thanh toán tự động) không có paymentStatus:
+// đơn đã chạy/hoàn thành coi như đã thanh toán, đơn còn lại coi như chưa.
+function paymentInfo(o) {
+  const ps = o.paymentStatus || (['running', 'completed', 'partial'].includes(o.status) ? 'paid' : 'unpaid');
+  return { paymentStatus: ps, paymentStatusVi: PAYMENT_STATUS_VI[ps] || ps };
+}
 function publicService(s) {
   return {
     id: s.id, name: s.name, category: s.category, description: s.description,
@@ -120,7 +133,8 @@ function publicService(s) {
 function calcTotal(s, qty) {
   return s.unit === '1K' ? Math.round((s.priceVnd * qty) / 1000) : s.priceVnd * qty;
 }
-
+// MỞ BÁT: mã MOBAT giảm 20% — chỉ áp cho nhóm view/like/share/favorites,
+// KHÔNG áp cho follow, bình luận, review, livestream, tài khoản/token.
 function promoEligible(s) {
   const n = (' ' + (s.name || '').toLowerCase() + ' ');
   if (n.includes('follow') || n.includes('comment') || n.includes('bình luận') ||
@@ -170,6 +184,120 @@ async function updateOrder(code, patch) {
     await mantlePut(NS_ORDERS, orders);
     return orders[i];
   });
+}
+
+// ---------- SePay (xác nhận thanh toán tự động) ----------
+// Tài liệu: developer.sepay.vn — Webhooks (mới, payload camelCase) và
+// Bank Hub IPN (cũ, payload snake_case). Cả hai thế hệ đều được hỗ trợ.
+// Xác thực: HMAC-SHA256 (khuyên dùng) hoặc API Key — chọn 1 khi tạo webhook
+// trên my.sepay.vn; shop chấp nhận cả hai (ưu tiên HMAC nếu có secret).
+//   HMAC: header X-SePay-Signature: sha256={hex}, X-SePay-Timestamp: {unix}
+//         ký: HMAC-SHA256(secret, `${timestamp}.${raw_body}`), chống replay 5 phút.
+//         BẮT BUỘC dùng raw body (req.rawBody), không JSON.stringify lại.
+//   API Key: header Authorization: Apikey {key}.
+// Trả về: HTTP 200 + đúng {"success": true} trong 30 giây SePay mới tính là
+// nhận thành công; sai body/status khác đều bị retry.
+// Chống trùng: field `id` của SePay là dedup key (giữ nguyên qua retry/replay).
+const SEPAY_REPLAY_WINDOW_S = 300;
+
+function extractOrderCode(text) {
+  const m = String(text || '').match(/BV[A-Z0-9]+/i);
+  return m ? m[0].toUpperCase() : null;
+}
+
+// Chuẩn hoá payload SePay về một dạng chung (hỗ trợ cả 2 thế hệ).
+function normalizeSepayPayload(b) {
+  if (!b || typeof b !== 'object') return null;
+  if (b.transferAmount !== undefined || b.transactionDate !== undefined) {
+    return {
+      txId: b.id != null ? String(b.id) : null,
+      gateway: b.gateway || null, accountNumber: b.accountNumber || null,
+      code: b.code || null, content: b.content || '', description: b.description || '',
+      transferType: b.transferType || null, // 'in' | 'out'
+      amount: Number(b.transferAmount), referenceCode: b.referenceCode || null,
+    };
+  }
+  return {
+    txId: b.transaction_id != null ? String(b.transaction_id) : null,
+    gateway: b.gateway || null, accountNumber: b.account_number || null,
+    code: b.payment_code || null, content: b.content || '', description: '',
+    transferType: b.transfer_type || null, // 'credit' | 'debit'
+    amount: Number(b.amount), referenceCode: b.reference_code || null,
+  };
+}
+
+function verifySepayHmac(req, secret) {
+  const signature = req.headers['x-sepay-signature'] || '';
+  const ts = Number(req.headers['x-sepay-timestamp'] || 0);
+  if (!secret || !signature || !ts) return false;
+  if (Math.abs(Date.now() / 1000 - ts) > SEPAY_REPLAY_WINDOW_S) return false; // chống replay
+  const raw = req.rawBody ? req.rawBody.toString('utf8') : JSON.stringify(req.body || {});
+  const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex');
+  const a = Buffer.from(signature), b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function verifySepayApiKey(req, key) {
+  const auth = req.headers['authorization'] || '';
+  if (!key || !auth.startsWith('Apikey ')) return false;
+  const a = Buffer.from(auth.slice(7)), b = Buffer.from(key);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Ghi nhận 1 giao dịch SePay cho 1 đơn (chạy trong queue để chống trùng khi
+// 2 webhook cùng tới). Tiền nhận được cộng dồn theo từng giao dịch
+// (khách chuyển làm 2 lần vẫn khớp). Trả về {matched, paid?, underpaid?, duplicate?...}.
+async function processSepayPayment(orderCode, tx) {
+  const decided = await queued(async () => {
+    const orders = await mantleGet(NS_ORDERS);
+    const i = orders.findIndex((o) => o.code === orderCode);
+    if (i < 0) return { matched: false };
+    const o = orders[i];
+    const seenIds = Array.isArray(o.sepayTransactionIds) ? o.sepayTransactionIds
+      : (o.sepayTransactionId ? [String(o.sepayTransactionId)] : []);
+    if (seenIds.includes(String(tx.txId))) return { matched: true, duplicate: true };
+    if (o.paymentStatus === 'paid') return { matched: true, duplicate: true };
+    if (['running', 'completed', 'partial'].includes(o.status) && !o.paymentStatus) {
+      return { matched: true, duplicate: true }; // đơn cũ đã chạy rồi, không đẩy lại
+    }
+    if (!Number.isFinite(tx.amount) || tx.amount <= 0) return { matched: true, ignored: true };
+    const received = (o.paidAmount || 0) + tx.amount;
+    const ids = [...seenIds, String(tx.txId)];
+    if (received < o.totalVnd) {
+      orders[i] = {
+        ...o, paymentStatus: 'underpaid', paidAmount: received,
+        sepayTransactionId: String(tx.txId), sepayTransactionIds: ids,
+        paymentNote: `Đã nhận ${received.toLocaleString('vi-VN')}đ, còn thiếu ${(o.totalVnd - received).toLocaleString('vi-VN')}đ — liên hệ admin để xử lý.`,
+        updatedAt: new Date().toISOString(),
+      };
+      await mantlePut(NS_ORDERS, orders);
+      return { matched: true, underpaid: true, order: orders[i] };
+    }
+    orders[i] = {
+      ...o, paymentStatus: 'paid', paidAmount: received, paidAt: new Date().toISOString(),
+      sepayTransactionId: String(tx.txId), sepayTransactionIds: ids,
+      sepayGateway: tx.gateway || null, sepayReference: tx.referenceCode || null,
+      paymentNote: null, updatedAt: new Date().toISOString(),
+    };
+    await mantlePut(NS_ORDERS, orders);
+    return { matched: true, paid: true, order: orders[i] };
+  });
+  if (!decided.paid) return decided;
+  // Đã thanh toán -> mới đẩy sang SMMwiz (ngoài queue để không giữ lock khi gọi mạng).
+  const order = decided.order;
+  const st = await readSettings();
+  const svc = (await readServices()).find((s) => s.id === order.serviceId);
+  if (!svc || !svc.providerServiceId) {
+    await updateOrder(order.code, { status: 'manual' });
+    return { ...decided, manual: true };
+  }
+  if (st.autoPush === false) return { ...decided, waitingAdmin: true }; // admin tắt tự đẩy: chờ bấm tay
+  const pr = await pushOrder(order, st);
+  if (pr.ok) {
+    await updateOrder(order.code, { status: 'running', providerOrderId: pr.providerOrderId, providerError: null });
+    return { ...decided, pushed: true, providerOrderId: pr.providerOrderId };
+  }
+  await updateOrder(order.code, { status: 'failed', providerError: pr.errorVi });
+  return { ...decided, pushed: false, providerError: pr.errorVi };
 }
 
 // ---------- Public API ----------
@@ -227,6 +355,7 @@ app.post('/api/orders', async (req, res) => {
     }
     const settings = await readSettings();
     const fullTotal = calcTotal(svc, qty);
+    // Mã MỞ BÁT: giảm 20% (làm tròn tổng sau giảm về bội số 100đ), tối đa 10 lượt.
     const code = String(promoCode || '').trim().toUpperCase();
     let totalVnd = fullTotal, discountVnd = 0, promoApplied = null;
     if (code === 'MOBAT' && promoEligible(svc) && (settings.promoMobatUsed || 0) < PROMO_MOBAT_LIMIT) {
@@ -241,6 +370,10 @@ app.post('/api/orders', async (req, res) => {
       discountVnd, promoCode: promoApplied,
       contact: String(contact || '').slice(0, 100),
       note: (note || '').slice(0, 500),
+      // Thanh toán: đơn mới ở trạng thái chờ thanh toán, CHỈ đẩy sang SMMwiz
+      // sau khi SePay webhook xác nhận đã nhận đủ tiền (hoặc admin bấm tay).
+      paymentStatus: 'unpaid', paidAmount: 0, paidAt: null,
+      sepayTransactionId: null, sepayTransactionIds: [], paymentNote: null,
       status: 'pending', providerOrderId: null, providerError: null,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
@@ -254,24 +387,54 @@ app.post('/api/orders', async (req, res) => {
       settings.promoMobatUsed = (settings.promoMobatUsed || 0) + 1;
       await saveSettings(settings);
     }
-    // Auto-push when possible.
+    // Dịch vụ không có NCC (admin xử lý tay) vẫn giữ status 'manual',
+    // nhưng vẫn phải thanh toán trước — admin thấy paymentStatus để đối chiếu.
     if (!svc.providerServiceId) {
       await updateOrder(order.code, { status: 'manual' });
       order.status = 'manual';
-    } else if (settings.autoPush !== false && settings.smmwizKey) {
-      const r = await pushOrder(order, settings);
-      if (r.ok) {
-        await updateOrder(order.code, { status: 'running', providerOrderId: r.providerOrderId });
-        order.status = 'running'; order.providerOrderId = r.providerOrderId;
-      } else {
-        await updateOrder(order.code, { status: 'failed', providerError: r.errorVi });
-        order.status = 'failed'; order.providerError = r.errorVi;
-      }
     }
-    res.json({ ok: true, order: { ...order, statusVi: STATUS_VI[order.status] } });
+    res.json({ ok: true, order: { ...order, ...paymentInfo(order), statusVi: STATUS_VI[order.status] } });
   } catch (e) {
     console.error('POST /api/orders', e);
     res.status(500).json({ ok: false, error: 'Lỗi máy chủ, vui lòng thử lại.' });
+  }
+});
+
+// Webhook SePay: BIDV báo tiền vào -> tự xác nhận thanh toán -> tự đẩy đơn.
+// URL cấu hình trên SePay: https://buffview-shop.onrender.com/api/sepay-webhook
+// (Content-Type webhook trên SePay để application/json — mặc định.)
+app.post('/api/sepay-webhook', async (req, res) => {
+  try {
+    let payload;
+    try {
+      payload = JSON.parse(req.rawBody ? req.rawBody.toString('utf8') : JSON.stringify(req.body || {}));
+    } catch {
+      return res.status(400).json({ success: false, message: 'Invalid JSON' });
+    }
+    const st = await readSettings();
+    const authed = (st.sepayWebhookSecret && verifySepayHmac(req, st.sepayWebhookSecret)) ||
+      (st.sepayApiKey && verifySepayApiKey(req, st.sepayApiKey));
+    if (!authed) {
+      console.log('SePay webhook: auth failed');
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    const tx = normalizeSepayPayload(payload);
+    if (!tx || !tx.txId) return res.json({ success: true }); // không nhận dạng được -> bỏ qua
+    if (tx.transferType === 'out' || tx.transferType === 'debit') return res.json({ success: true }); // chỉ xử lý tiền vào
+    const orderCode = extractOrderCode(tx.code) || extractOrderCode(tx.content) || extractOrderCode(tx.description);
+    if (!orderCode) {
+      console.log(`SePay tx ${tx.txId}: no order code in content (${tx.gateway}, ${tx.amount}đ)`);
+      return res.json({ success: true });
+    }
+    const r = await processSepayPayment(orderCode, tx);
+    if (!r.matched) console.log(`SePay tx ${tx.txId}: order ${orderCode} not found`);
+    else if (r.duplicate) console.log(`SePay tx ${tx.txId}: duplicate for ${orderCode}, skipped`);
+    else if (r.underpaid) console.log(`SePay tx ${tx.txId}: ${orderCode} underpaid`);
+    else if (r.paid) console.log(`SePay tx ${tx.txId}: ${orderCode} PAID ${r.order.paidAmount}đ, pushed=${!!r.pushed}`);
+    return res.json({ success: true });
+  } catch (e) {
+    console.error('POST /api/sepay-webhook', e);
+    return res.status(500).json({ success: false, message: 'Internal error' });
   }
 });
 
@@ -280,7 +443,7 @@ app.get('/api/orders/:code', async (req, res) => {
     const orders = await readOrders();
     const o = orders.find((x) => x.code === req.params.code.toUpperCase());
     if (!o) return res.status(404).json({ ok: false, error: 'Không tìm thấy đơn này.' });
-    res.json({ ok: true, order: { ...o, statusVi: STATUS_VI[o.status] || o.status } });
+    res.json({ ok: true, order: { ...o, ...paymentInfo(o), statusVi: STATUS_VI[o.status] || o.status } });
   } catch (e) { res.status(500).json({ ok: false, error: 'Không tải được đơn.' }); }
 });
 
@@ -352,6 +515,8 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
       keyHint: st.smmwizKey ? '••••' + st.smmwizKey.slice(-4) : null,
       autoPush: st.autoPush !== false,
       promoMobatLeft: Math.max(0, PROMO_MOBAT_LIMIT - (st.promoMobatUsed || 0)),
+      sepayConfigured: !!(st.sepayApiKey || st.sepayWebhookSecret),
+      sepayKeyHint: st.sepayApiKey ? '••••' + st.sepayApiKey.slice(-4) : null,
     });
   } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
 });
@@ -360,7 +525,7 @@ app.get('/api/admin/orders', requireAdmin, async (req, res) => {
   try {
     const orders = await readOrders();
     const limit = Math.min(parseInt(req.query.limit, 10) || 100, 200);
-    res.json({ ok: true, orders: orders.slice(0, limit).map((o) => ({ ...o, statusVi: STATUS_VI[o.status] || o.status })) });
+    res.json({ ok: true, orders: orders.slice(0, limit).map((o) => ({ ...o, ...paymentInfo(o), statusVi: STATUS_VI[o.status] || o.status })) });
   } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
 });
 
@@ -380,6 +545,26 @@ app.post('/api/admin/orders/:code/push', requireAdmin, async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
 });
 
+// Admin xác nhận tay đã nhận tiền (luồng MoMo / chuyển khoản không qua SePay).
+// Chỉ đánh dấu đã thanh toán — muốn chạy đơn thì bấm Đẩy đơn sau đó.
+app.post('/api/admin/orders/:code/mark-paid', requireAdmin, async (req, res) => {
+  try {
+    const { amount, note } = req.body || {};
+    const orders = await readOrders();
+    const o = orders.find((x) => x.code === req.params.code.toUpperCase());
+    if (!o) return res.status(404).json({ ok: false, error: 'Không tìm thấy đơn.' });
+    if (paymentInfo(o).paymentStatus === 'paid') {
+      return res.json({ ok: true, order: { ...o, ...paymentInfo(o) } });
+    }
+    const paidAmount = Number(amount) > 0 ? Number(amount) : o.totalVnd;
+    const u = await updateOrder(o.code, {
+      paymentStatus: 'paid', paidAmount, paidAt: new Date().toISOString(),
+      paymentNote: String(note || 'Admin xác nhận đã nhận tiền (MoMo / chuyển khoản tay).').slice(0, 200),
+    });
+    res.json({ ok: true, order: { ...u, ...paymentInfo(u) } });
+  } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
+});
+
 app.post('/api/admin/orders/:code/refresh', requireAdmin, async (req, res) => {
   try {
     const orders = await readOrders();
@@ -390,7 +575,9 @@ app.post('/api/admin/orders/:code/refresh', requireAdmin, async (req, res) => {
     if (!st.smmwizKey) return res.status(400).json({ ok: false, error: 'Chưa cấu hình API key SMMwiz.' });
     const r = await smmwiz(st.smmwizKey, { action: 'status', order: o.providerOrderId });
     if (r && r.status) {
-      const map = { Pending: 'pending', Processing: 'running', 'In progress': 'running', Partial: 'partial', Completed: 'completed', Canceled: 'canceled' };
+      const map = { Pending: 'running', Processing: 'running', 'In progress': 'running', Partial: 'partial', Completed: 'completed', Canceled: 'canceled' };
+      // Lưu ý: NCC báo Pending = đơn đã đẩy, NCC chưa bắt đầu chạy -> vẫn là
+      // 'running', không quay lại 'pending' (giờ 'pending' nghĩa là chờ thanh toán).
       const u = await updateOrder(o.code, { status: map[r.status] || o.status, remains: r.remains ?? null, charge: r.charge ?? null });
       return res.json({ ok: true, order: u, providerStatus: r.status });
     }
@@ -483,6 +670,10 @@ app.get('/api/admin/settings', requireAdmin, async (req, res) => {
         paymentText: st.paymentText || '', autoPush: st.autoPush !== false,
         keyHint: st.smmwizKey ? '••••' + st.smmwizKey.slice(-4) : null,
         hasKey: !!st.smmwizKey,
+        sepayKeyHint: st.sepayApiKey ? '••••' + st.sepayApiKey.slice(-4) : null,
+        hasSepayKey: !!st.sepayApiKey,
+        hasSepaySecret: !!st.sepayWebhookSecret,
+        sepayConfigured: !!(st.sepayApiKey || st.sepayWebhookSecret),
       },
     });
   } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
@@ -497,6 +688,10 @@ app.put('/api/admin/settings', requireAdmin, async (req, res) => {
     if (typeof p.zalo === 'string') st.zalo = p.zalo.slice(0, 200);
     if (typeof p.paymentText === 'string') st.paymentText = p.paymentText.slice(0, 2000);
     if (typeof p.autoPush === 'boolean') st.autoPush = p.autoPush;
+    // SePay: chỉ lưu khi có giá trị mới (để trống = giữ nguyên), KHÔNG bao giờ
+    // trả lại giá trị thật qua API.
+    if (typeof p.sepayApiKey === 'string' && p.sepayApiKey.trim()) st.sepayApiKey = p.sepayApiKey.trim().slice(0, 200);
+    if (typeof p.sepayWebhookSecret === 'string' && p.sepayWebhookSecret.trim()) st.sepayWebhookSecret = p.sepayWebhookSecret.trim().slice(0, 200);
     await saveSettings(st);
     catalogCache = { at: 0, data: null };
     res.json({ ok: true, keyHint: st.smmwizKey ? '••••' + st.smmwizKey.slice(-4) : null });
@@ -516,7 +711,7 @@ async function seedIfNeeded() {
     }
     const st = await readSettings();
     if (!st || Object.keys(st).length === 0) {
-      await mantlePut(NS_SETTINGS, [{ autoPush: true, telegram: '', zalo: '', paymentText: '' }]);
+      await mantlePut(NS_SETTINGS, [{ autoPush: true, telegram: '', zalo: '', paymentText: '', sepayApiKey: '', sepayWebhookSecret: '' }]);
       console.log('Seeded default settings');
     }
   } catch (e) {
