@@ -120,6 +120,16 @@ function publicService(s) {
 function calcTotal(s, qty) {
   return s.unit === '1K' ? Math.round((s.priceVnd * qty) / 1000) : s.priceVnd * qty;
 }
+
+function promoEligible(s) {
+  const n = (' ' + (s.name || '').toLowerCase() + ' ');
+  if (n.includes('follow') || n.includes('comment') || n.includes('bình luận') ||
+      n.includes('review') || n.includes('đánh giá') || n.includes('livestream') ||
+      n.includes('mắt xem')) return false;
+  return n.includes('view') || n.includes('like') || n.includes('share') ||
+         n.includes('favorite') || n.includes('tim ') || n.includes('(like)');
+}
+const PROMO_MOBAT_LIMIT = 10;
 function orderCode() {
   return 'BV' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
 }
@@ -180,6 +190,7 @@ app.get('/api/settings-public', async (req, res) => {
       telegram: st.telegram || '', zalo: st.zalo || '',
       paymentText: st.paymentText || '',
       autoPush: st.autoPush !== false,
+      promoMobatLeft: Math.max(0, PROMO_MOBAT_LIMIT - (st.promoMobatUsed || 0)),
     });
   } catch (e) { res.status(500).json({ ok: false, error: 'Không tải được cài đặt.' }); }
 });
@@ -200,7 +211,7 @@ app.post('/api/orders', async (req, res) => {
   try {
     const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
     if (!rateLimitOk(ip)) return res.status(429).json({ ok: false, error: 'Bạn đặt đơn quá nhanh, vui lòng thử lại sau.' });
-    const { serviceId, link, quantity, note } = req.body || {};
+    const { serviceId, link, quantity, note, promoCode, contact } = req.body || {};
     const qty = parseInt(quantity, 10);
     if (!link || !/^https?:\/\/.+/i.test(String(link).trim())) {
       return res.status(400).json({ ok: false, error: 'Link không hợp lệ — dán link đầy đủ bắt đầu bằng http.' });
@@ -215,10 +226,20 @@ app.post('/api/orders', async (req, res) => {
       return res.status(400).json({ ok: false, error: `Số lượng phải từ ${svc.minQty.toLocaleString('vi-VN')} đến ${svc.maxQty.toLocaleString('vi-VN')}.` });
     }
     const settings = await readSettings();
+    const fullTotal = calcTotal(svc, qty);
+    const code = String(promoCode || '').trim().toUpperCase();
+    let totalVnd = fullTotal, discountVnd = 0, promoApplied = null;
+    if (code === 'MOBAT' && promoEligible(svc) && (settings.promoMobatUsed || 0) < PROMO_MOBAT_LIMIT) {
+      totalVnd = Math.round(fullTotal * 0.7 / 100) * 100;
+      discountVnd = fullTotal - totalVnd;
+      promoApplied = 'MOBAT';
+    }
     const order = {
       code: orderCode(), serviceId: svc.id, serviceName: svc.name, category: svc.category,
       link: String(link).trim(), quantity: qty, unit: svc.unit,
-      priceVnd: svc.priceVnd, totalVnd: calcTotal(svc, qty),
+      priceVnd: svc.priceVnd, totalVnd, origTotalVnd: fullTotal,
+      discountVnd, promoCode: promoApplied,
+      contact: String(contact || '').slice(0, 100),
       note: (note || '').slice(0, 500),
       status: 'pending', providerOrderId: null, providerError: null,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -229,6 +250,10 @@ app.post('/api/orders', async (req, res) => {
       orders.unshift(order);
       await mantlePut(NS_ORDERS, orders.slice(0, 500));
     });
+    if (promoApplied) {
+      settings.promoMobatUsed = (settings.promoMobatUsed || 0) + 1;
+      await saveSettings(settings);
+    }
     // Auto-push when possible.
     if (!svc.providerServiceId) {
       await updateOrder(order.code, { status: 'manual' });
@@ -326,6 +351,7 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
       balance, balanceError,
       keyHint: st.smmwizKey ? '••••' + st.smmwizKey.slice(-4) : null,
       autoPush: st.autoPush !== false,
+      promoMobatLeft: Math.max(0, PROMO_MOBAT_LIMIT - (st.promoMobatUsed || 0)),
     });
   } catch (e) { res.status(500).json({ ok: false, error: 'Lỗi máy chủ.' }); }
 });
