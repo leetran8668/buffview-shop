@@ -119,6 +119,10 @@ footer b{color:var(--ink)}
 code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:15px}
 .kv b{color:var(--violet)}
+.promo-banner{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:16px;padding:18px 20px;margin:18px 0 4px;box-shadow:0 6px 20px rgba(239,68,68,.35)}
+.promo-banner h2{font-size:20px;font-weight:900;margin-bottom:6px}
+.promo-banner p{font-size:14.5px;opacity:.95}
+.promo-banner .code{display:inline-block;background:#fff;color:#b91c1c;font-weight:900;border-radius:8px;padding:2px 10px;letter-spacing:1px}
 @media(max-width:640px){
   header{padding:34px 16px 26px}
   header h1{font-size:25px}
@@ -138,7 +142,7 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     <div class="logo"><span class="dot"></span>BUFFVIEW • HỆ THỐNG TỰ ĐỘNG</div>
     <h1>Tăng tương tác Facebook &amp; TikTok<br><span class="hl">nhanh — an toàn — tự động 24/7</span></h1>
     
-    <p class="sub">Tăng view, follow, like, share, bình luận với giá tốt nhất. Đặt đơn xong hệ thống tự chạy, tra cứu tiến độ bất cứ lúc nào.</p>
+    <p class="sub">Tăng view, follow, like, share, bình luận với giá tốt nhất. Đặt đơn xong Chuyển khoản ghi mã đơn, tra cứu tiến độ bất cứ lúc nào.</p>
     <div class="chips">
       <span class="chip">🔒 Đặt đơn an toàn</span>
       <span class="chip">⚡ Bắt đầu trong vài phút</span>
@@ -154,6 +158,12 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 </header>
 
 <div class="wrap">
+  <div class="promo-banner">
+    <h2>🎉 MỞ BÁT — Giảm 30% đơn đầu tiên!</h2>
+    <p>Nhập mã <span class="code">MOBAT</span> khi đặt đơn view / like / share / favorites để được giảm 30% — chỉ 10 suất đầu tiên (<b id="promoLeft">…</b>).<br>
+    🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram — xem chi tiết ở tab Nạp tiền.<br>
+    🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p>
+  </div>
   <div class="tabs">
     <div class="tab active" data-tab="price">📋 Bảng giá</div>
     <div class="tab" data-tab="order">🛒 Đặt hàng</div>
@@ -172,6 +182,13 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     <div class="trust"><div class="ic">⚡</div><h3>Bắt đầu nhanh</h3><p>Phần lớn dịch vụ bắt đầu chạy trong vài phút sau khi đặt đơn.</p></div>
     <div class="trust"><div class="ic">🔄</div><h3>Bảo hành refill</h3><p>Nhiều dịch vụ có bảo hành refill — tụt bao nhiêu bù bấy nhiêu trong thời gian bảo hành.</p></div>
     <div class="trust"><div class="ic">💬</div><h3>Hỗ trợ thật</h3><p>Đơn lỗi được hỗ trợ xử lý. Liên hệ admin qua Telegram / Zalo ở tab Nạp tiền.</p></div>
+    </div>
+  <div class="card" style="margin-top:12px">
+    <h2>🔒 Cam kết của BuffView</h2>
+    <p style="font-size:14.5px">✅ <b>Không cần mật khẩu</b> — chỉ cần link công khai của bài viết / video / trang.<br>
+    ✅ <b>Không lên đủ thì hoàn tiền</b> phần chưa chạy.<br>
+    ✅ <b>Tụt trong thời gian bảo hành được refill bù</b> — tụt bao nhiêu bù bấy nhiêu.<br>
+    ✅ Đơn đầu tiên dùng thử số tiền nhỏ — view TikTok chỉ từ 7.000đ cho 5.000 view.</p>
   </div>
 
   <!-- BẢNG GIÁ -->
@@ -198,7 +215,7 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     <div class="section-head">
       <div class="eyebrow">Đặt hàng</div>
       <h2>Mua trong 30 giây</h2>
-      <p>Chọn dịch vụ, dán link, nhập số lượng — hệ thống tự chạy, không cần chờ ai xác nhận.</p>
+      <p>Chọn dịch vụ, dán link, nhập số lượng — Chuyển khoản ghi mã đơn, không cần chờ ai xác nhận.</p>
     </div>
     <div class="card">
       <h2>🛒 Đặt hàng</h2>
@@ -212,6 +229,10 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
       <div id="qtyHint" class="hint"></div>
       <label>Ghi chú / nội dung bình luận (nếu dịch vụ bình luận theo nội dung)</label>
       <input id="orderNote" placeholder="Không bắt buộc">
+      <label>Mã giảm giá (nếu có)</label>
+      <input id="orderPromo" placeholder="vd: MOBAT — giảm 30% đơn đầu cho view / like / share">
+      <label>Telegram / SĐT của bạn (để admin liên hệ nếu đơn có vấn đề)</label>
+      <input id="orderContact" placeholder="vd: @username Telegram hoặc số điện thoại">
       <div class="total" id="orderTotal"></div>
       <div style="height:12px"></div>
       <button class="btn" id="submitOrder">Đặt hàng ngay</button>
@@ -222,9 +243,9 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     <div class="card">
       <h2>Quy trình mua hàng</h2>
       <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Chọn &amp; đặt đơn</h3><p>Chọn dịch vụ, dán link và nhập số lượng rồi bấm Đặt hàng ngay.</p></div>
-        <div class="step"><div class="n">2</div><h3>Hệ thống tự chạy</h3><p>Đơn được đẩy tự động sang nhà cung cấp và bắt đầu chạy trong vài phút.</p></div>
-        <div class="step"><div class="n">3</div><h3>Tra cứu &amp; thanh toán</h3><p>Lưu mã đơn để tra cứu ở tab Tra cứu đơn. Thanh toán theo tab Nạp tiền và gửi mã đơn cho admin để xác nhận.</p></div>
+        <div class="step"><div class="n">1</div><h3>Chọn &amp; đặt đơn</h3><p>Chọn dịch vụ, dán link và nhập số lượng rồi bấm Đặt hàng ngay — nhớ lưu lại mã đơn.</p></div>
+        <div class="step"><div class="n">2</div><h3>Chuyển khoản ghi mã đơn</h3><p>Chuyển đúng số tiền ở tab Nạp tiền, nội dung chuyển khoản ghi mã đơn của bạn (vd: BV…).</p></div>
+        <div class="step"><div class="n">3</div><h3>Nhắn Telegram xác nhận</h3><p>Gửi mã đơn qua Telegram cho admin để xác nhận — đơn tự chạy trong vài phút, tra cứu bằng mã đơn ở tab Tra cứu đơn.</p></div>
       </div>
     </div>
   </section>
@@ -379,11 +400,17 @@ async function loadServices() {
   const p = await api('/api/settings-public');
   if (p.ok) {
     $('topupInfo').innerHTML =
-      (p.telegram ? `<div class="kv"><span>Telegram</span><b>${p.telegram}</b></div>` : '') +
-      (p.zalo ? `<div class="kv"><span>Zalo</span><b>${p.zalo}</b></div>` : '') +
-      (p.paymentText ? `<div style="white-space:pre-wrap;margin-top:10px">${p.paymentText.replace(/</g, '&lt;')}</div>` :
-        '<p class="hint">Admin chưa cập nhật thông tin thanh toán — liên hệ admin qua Telegram/Zalo để được hướng dẫn.</p>');
+      '<h3 style="margin-bottom:8px">💳 Thông tin chuyển khoản</h3>' +
+      (p.paymentText ? '<div style="white-space:pre-wrap;margin-top:10px">' + p.paymentText.replace(/</g,'&lt;') + '</div>' : '<p class="hint">Admin chưa cập nhật thông tin thanh toán — liên hệ admin qua Telegram/Zalo để được hướng dẫn.</p>') +
+      '<p class="hint" style="margin-top:10px">Nội dung chuyển khoản nhớ ghi mã đơn của bạn.</p>' +
+      '<h3 style="margin-top:14px">Cách thanh toán (3 bước)</h3>' +
+      '<p style="font-size:14.5px">Bước 1: Đặt đơn ở tab Đặt hàng và lưu lại mã đơn.<br>Bước 2: Chuyển khoản đúng số tiền theo thông tin trên, nội dung ghi mã đơn.<br>Bước 3: Nhắn Telegram cho admin kèm mã đơn để xác nhận — đơn tự chạy trong vài phút.</p>' +
+      (p.telegram ? '<div class="kv"><span>Telegram</span><b><a href="https://t.me/' + (p.telegram || '').replace(/^@/, '') + '" target="_blank" rel="noopener">@' + (p.telegram || '').replace(/^@/, '') + '</a></b></div>' : '') +
+      (p.zalo ? '<div class="kv"><span>Zalo</span><b><a href="https://zalo.me/' + p.zalo + '" target="_blank" rel="noopener">' + p.zalo + '</a></b></div>' : '') +
+      '<div style="margin-top:14px"><h3>🎁 Ưu đãi MỞ BÁT</h3>' +
+      '<p style="font-size:14.5px">Nhập mã <b>MOBAT</b> khi đặt đơn view / like / share / favorites để được giảm 30% — chỉ 10 suất đầu tiên' + (typeof p.promoMobatLeft === 'number' ? ' (còn ' + p.promoMobatLeft + '/10 suất)' : '') + '.<br>🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram.<br>🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p></div>';
   }
+  if (typeof p.promoMobatLeft === 'number' && $('promoLeft')) $('promoLeft').textContent = 'còn ' + p.promoMobatLeft + '/10 suất';
   // Số đơn thật — chỉ hiện khi đã có đơn.
   try {
     const st = await api('/api/stats-public');
@@ -430,6 +457,14 @@ function pickService(id) {
 function selectedService() {
   return SERVICES.find((s) => s.id === Number($('orderService').value));
 }
+function promoEligibleClient(s) {
+  const n = (' ' + (s.name || '').toLowerCase() + ' ');
+  if (n.includes('follow') || n.includes('comment') || n.includes('bình luận') ||
+      n.includes('review') || n.includes('đánh giá') || n.includes('livestream') ||
+      n.includes('mắt xem')) return false;
+  return n.includes('view') || n.includes('like') || n.includes('share') ||
+         n.includes('favorite') || n.includes('tim ') || n.includes('(like)');
+}
 function updateOrderForm() {
   const s = selectedService();
   const qty = parseInt($('orderQty').value, 10);
@@ -438,11 +473,16 @@ function updateOrderForm() {
   $('qtyHint').textContent = `Số lượng từ ${fmt(s.minQty)} đến ${fmt(s.maxQty)} (${s.unit}).`;
   if (Number.isInteger(qty) && qty > 0) {
     const total = s.unit === '1K' ? Math.round(s.priceVnd * qty / 1000) : s.priceVnd * qty;
-    $('orderTotal').textContent = 'Tổng tiền: ' + fmt(total) + 'đ';
+    const promo = (($('orderPromo') && $('orderPromo').value) || '').trim().toUpperCase();
+    if (promo === 'MOBAT' && promoEligibleClient(s)) {
+      const discounted = Math.round(total * 0.7 / 100) * 100;
+      $('orderTotal').textContent = 'Tổng tiền: ' + fmt(discounted) + 'đ (đã giảm 30% với mã MOBAT, gốc ' + fmt(total) + 'đ)';
+    } else $('orderTotal').textContent = 'Tổng tiền: ' + fmt(total) + 'đ';
   } else $('orderTotal').textContent = '';
 }
 $('orderService').addEventListener('change', updateOrderForm);
 $('orderQty').addEventListener('input', updateOrderForm);
+$('orderPromo').addEventListener('input', updateOrderForm);
 
 $('submitOrder').addEventListener('click', async () => {
   const s = selectedService();
@@ -454,6 +494,7 @@ $('submitOrder').addEventListener('click', async () => {
     const j = await api('/api/orders', { method: 'POST', body: JSON.stringify({
       serviceId: s.id, link: $('orderLink').value.trim(),
       quantity: parseInt($('orderQty').value, 10), note: $('orderNote').value.trim(),
+      promoCode: $('orderPromo').value.trim(), contact: $('orderContact').value.trim(),
     }) });
     if (!j.ok) { $('orderMsg').innerHTML = `<div class="err">${j.error || 'Đặt đơn thất bại.'}</div>`; return; }
     const o = j.order;
@@ -463,6 +504,8 @@ $('submitOrder').addEventListener('click', async () => {
       <div class="kv"><span>Dịch vụ</span><span>${o.serviceName}</span></div>
       <div class="kv"><span>Số lượng</span><span>${fmt(o.quantity)} ${o.unit}</span></div>
       <div class="kv"><span>Tổng tiền</span><b>${fmt(o.totalVnd)}đ</b></div>
+      ${o.discountVnd ? `<div class="kv"><span>Giảm giá (mã MOBAT)</span><b>−${fmt(o.discountVnd)}đ</b></div>` : ''}
+      ${o.totalVnd >= 50000 ? '<p class="hint" style="margin-top:8px">Đơn từ 50.000đ: nhắn Telegram cho admin để nhận 100 follow TikTok tặng kèm!</p>' : ''}
       <div class="kv"><span>Trạng thái</span><b>${o.statusVi}</b></div>
       ${o.providerOrderId ? `<div class="kv"><span>Mã SMMwiz</span><span>${o.providerOrderId}</span></div>` : ''}
       ${o.providerError ? `<div class="err">${o.providerError}</div>` : ''}
@@ -487,6 +530,8 @@ $('trackBtn').addEventListener('click', async () => {
     <div class="kv"><span>Link</span><span style="word-break:break-all">${o.link.replace(/</g, '&lt;')}</span></div>
     <div class="kv"><span>Số lượng</span><span>${fmt(o.quantity)} ${o.unit}</span></div>
     <div class="kv"><span>Tổng tiền</span><b>${fmt(o.totalVnd)}đ</b></div>
+      ${o.discountVnd ? `<div class="kv"><span>Giảm giá (mã MOBAT)</span><b>−${fmt(o.discountVnd)}đ</b></div>` : ''}
+      ${o.totalVnd >= 50000 ? '<p class="hint" style="margin-top:8px">Đơn từ 50.000đ: nhắn Telegram cho admin để nhận 100 follow TikTok tặng kèm!</p>' : ''}
     <div class="kv"><span>Trạng thái</span><b>${o.statusVi}</b></div>
     ${o.providerOrderId ? `<div class="kv"><span>Mã SMMwiz</span><span>${o.providerOrderId}</span></div>` : ''}
     ${o.providerError ? `<div class="err">${o.providerError}</div>` : ''}
@@ -522,7 +567,7 @@ async function loadAdminOrders() {
   const tb = document.querySelector('#adminOrdersTable tbody');
   if (!j.ok) { tb.innerHTML = '<tr><td colspan="6" class="err">Không tải được đơn.</td></tr>'; return; }
   tb.innerHTML = j.orders.length ? j.orders.map((o) => `<tr>
-    <td><b>${o.code}</b><br><span class="hint">${new Date(o.createdAt).toLocaleString('vi-VN')}</span></td>
+    <td><b>${o.code}</b><br><span class="hint">${new Date(o.createdAt).toLocaleString('vi-VN')}</span>${o.contact ? `<br><span class="hint">LH: ${(o.contact || '').replace(/</g,'&lt;')}</span>` : ''}${o.promoCode ? `<br><span class="hint">Mã: ${o.promoCode}</span>` : ''}</td>
     <td>${o.serviceName}<br><span class="hint" style="word-break:break-all">${o.link.replace(/</g, '&lt;')}</span></td>
     <td>${fmt(o.quantity)} ${o.unit}</td><td>${fmt(o.totalVnd)}đ</td>
     <td>${o.statusVi}${o.providerOrderId ? `<br><span class="hint">#${o.providerOrderId}</span>` : ''}${o.providerError ? `<br><span style="color:#b91c1c">${o.providerError}</span>` : ''}</td>
