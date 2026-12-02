@@ -230,7 +230,7 @@ app.post('/api/orders', async (req, res) => {
     const code = String(promoCode || '').trim().toUpperCase();
     let totalVnd = fullTotal, discountVnd = 0, promoApplied = null;
     if (code === 'MOBAT' && promoEligible(svc) && (settings.promoMobatUsed || 0) < PROMO_MOBAT_LIMIT) {
-      totalVnd = Math.round(fullTotal * 0.7 / 100) * 100;
+      totalVnd = Math.round(fullTotal * 0.8 / 100) * 100;
       discountVnd = fullTotal - totalVnd;
       promoApplied = 'MOBAT';
     }
