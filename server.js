@@ -498,7 +498,22 @@ async function seedIfNeeded() {
   }
 }
 
-app.get('*', (req, res) => {
+// ---------- SEO: robots.txt + sitemap.xml ----------
+app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(
+          'User-agent: *\nAllow: /\nSitemap: https://buffview-shop.onrender.com/sitemap.xml\n'
+        );
+});
+app.get('/sitemap.xml', (req, res) => {
+    const today = new Date().toISOString().slice(0, 10);
+    res.type('application/xml').send(
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+          `  <url><loc>https://buffview-shop.onrender.com/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n` +
+          `</urlset>`
+        );
+});
+
+  app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
