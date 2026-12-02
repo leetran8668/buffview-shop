@@ -159,8 +159,8 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 
 <div class="wrap">
   <div class="promo-banner">
-    <h2>🎉 MỞ BÁT — Giảm 30% đơn đầu tiên!</h2>
-    <p>Nhập mã <span class="code">MOBAT</span> khi đặt đơn view / like / share / favorites để được giảm 30% — chỉ 10 suất đầu tiên (<b id="promoLeft">…</b>).<br>
+    <h2>🎉 MỞ BÁT — Giảm 20% đơn đầu tiên!</h2>
+    <p>Nhập mã <span class="code">MOBAT</span> khi đặt đơn view / like / share / favorites để được giảm 20% — chỉ 10 suất đầu tiên (<b id="promoLeft">…</b>).<br>
     🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram — xem chi tiết ở tab Nạp tiền.<br>
     🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p>
   </div>
@@ -230,7 +230,7 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
       <label>Ghi chú / nội dung bình luận (nếu dịch vụ bình luận theo nội dung)</label>
       <input id="orderNote" placeholder="Không bắt buộc">
       <label>Mã giảm giá (nếu có)</label>
-      <input id="orderPromo" placeholder="vd: MOBAT — giảm 30% đơn đầu cho view / like / share">
+      <input id="orderPromo" placeholder="vd: MOBAT — giảm 20% đơn đầu cho view / like / share">
       <label>Telegram / SĐT của bạn (để admin liên hệ nếu đơn có vấn đề)</label>
       <input id="orderContact" placeholder="vd: @username Telegram hoặc số điện thoại">
       <div class="total" id="orderTotal"></div>
@@ -408,7 +408,7 @@ async function loadServices() {
       (p.telegram ? '<div class="kv"><span>Telegram</span><b><a href="https://t.me/' + (p.telegram || '').replace(/^@/, '') + '" target="_blank" rel="noopener">@' + (p.telegram || '').replace(/^@/, '') + '</a></b></div>' : '') +
       (p.zalo ? '<div class="kv"><span>Zalo</span><b><a href="https://zalo.me/' + p.zalo + '" target="_blank" rel="noopener">' + p.zalo + '</a></b></div>' : '') +
       '<div style="margin-top:14px"><h3>🎁 Ưu đãi MỞ BÁT</h3>' +
-      '<p style="font-size:14.5px">Nhập mã <b>MOBAT</b> khi đặt đơn view / like / share / favorites để được giảm 30% — chỉ 10 suất đầu tiên' + (typeof p.promoMobatLeft === 'number' ? ' (còn ' + p.promoMobatLeft + '/10 suất)' : '') + '.<br>🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram.<br>🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p></div>';
+      '<p style="font-size:14.5px">Nhập mã <b>MOBAT</b> khi đặt đơn view / like / share / favorites để được giảm 20% — chỉ 10 suất đầu tiên' + (typeof p.promoMobatLeft === 'number' ? ' (còn ' + p.promoMobatLeft + '/10 suất)' : '') + '.<br>🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram.<br>🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p></div>';
   }
   if (typeof p.promoMobatLeft === 'number' && $('promoLeft')) $('promoLeft').textContent = 'còn ' + p.promoMobatLeft + '/10 suất';
   // Số đơn thật — chỉ hiện khi đã có đơn.
@@ -475,8 +475,8 @@ function updateOrderForm() {
     const total = s.unit === '1K' ? Math.round(s.priceVnd * qty / 1000) : s.priceVnd * qty;
     const promo = (($('orderPromo') && $('orderPromo').value) || '').trim().toUpperCase();
     if (promo === 'MOBAT' && promoEligibleClient(s)) {
-      const discounted = Math.round(total * 0.7 / 100) * 100;
-      $('orderTotal').textContent = 'Tổng tiền: ' + fmt(discounted) + 'đ (đã giảm 30% với mã MOBAT, gốc ' + fmt(total) + 'đ)';
+      const discounted = Math.round(total * 0.8 / 100) * 100;
+      $('orderTotal').textContent = 'Tổng tiền: ' + fmt(discounted) + 'đ (đã giảm 20% với mã MOBAT, gốc ' + fmt(total) + 'đ)';
     } else $('orderTotal').textContent = 'Tổng tiền: ' + fmt(total) + 'đ';
   } else $('orderTotal').textContent = '';
 }
