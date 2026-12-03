@@ -63,6 +63,9 @@ header .stats{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-
 .trust .ic{font-size:26px}
 .trust h3{font-size:15.5px;font-weight:700;margin:8px 0 4px}
 .trust p{font-size:13.5px;color:var(--muted)}
+/* ---------- Trust strip (đầu trang) ---------- */
+.trust-strip{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.trust-item{flex:1;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:14.5px;box-shadow:0 1px 6px rgba(16,24,40,.05)}
 /* ---------- Forms ---------- */
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 input,select,textarea{width:100%;padding:11px 13px;border:1px solid #d7dbe7;border-radius:11px;font-size:15px;background:#fff;font-family:inherit}
@@ -164,6 +167,10 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
     🎁 Tặng 1.000 view TikTok miễn phí cho 20 khách đầu tiên nhắn Telegram — xem chi tiết ở tab Nạp tiền.<br>
     🎁 Đơn đầu từ 50.000đ được tặng thêm 100 follow TikTok — nhắn Telegram sau khi đặt đơn để nhận.</p>
   </div>
+  <div class="trust-strip">
+    <div class="trust-item">💳 <b>Thanh toán tự động qua SePay</b> — chuyển khoản là đơn tự xác nhận, không cần chờ admin.</div>
+    <div class="trust-item">💬 <b>Hỗ trợ thật qua Telegram</b> <span id="trustTelegram">ở tab Nạp tiền</span></div>
+  </div>
   <div class="tabs">
     <div class="tab active" data-tab="price">📋 Bảng giá</div>
     <div class="tab" data-tab="order">🛒 Đặt hàng</div>
@@ -231,8 +238,9 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
       <input id="orderNote" placeholder="Không bắt buộc">
       <label>Mã giảm giá (nếu có)</label>
       <input id="orderPromo" placeholder="vd: MOBAT — giảm 20% đơn đầu cho view / like / share">
-      <label>Telegram / SĐT của bạn (để admin liên hệ nếu đơn có vấn đề)</label>
-      <input id="orderContact" placeholder="vd: @username Telegram hoặc số điện thoại">
+      <label>Telegram / Zalo / SĐT để nhận hàng &amp; hỗ trợ *</label>
+      <input id="orderContact" required placeholder="vd: @username Telegram, Zalo hoặc số điện thoại">
+      <div class="hint">Bắt buộc — admin dùng để gửi hàng &amp; hỗ trợ khi đơn có vấn đề.</div>
       <div class="total" id="orderTotal"></div>
       <div style="height:12px"></div>
       <button class="btn" id="submitOrder">Đặt hàng ngay</button>
@@ -425,6 +433,12 @@ async function loadServices() {
       const el = $('promoLeft');
       if (el) el.textContent = `còn ${p.promoMobatLeft}/10 suất`;
     }
+    // Tín hiệu tin cậy đầu trang: Telegram lấy từ cài đặt (không hard-code).
+    const tgEl = $('trustTelegram');
+    if (tgEl && p.telegram) {
+      const h = p.telegram.replace(/^@/, '');
+      tgEl.innerHTML = `<a href="https://t.me/${h}" target="_blank" rel="noopener">${p.telegram}</a>`;
+    }
   }
   // Số đơn thật — chỉ hiện khi đã có đơn.
   try {
@@ -504,13 +518,15 @@ $('submitOrder').addEventListener('click', async () => {
   const s = selectedService();
   $('orderMsg').innerHTML = ''; $('orderResult').innerHTML = '';
   if (!s) { $('orderMsg').innerHTML = '<div class="err">Hãy chọn dịch vụ trước.</div>'; return; }
+  const contactVal = $('orderContact').value.trim();
+  if (!contactVal) { $('orderMsg').innerHTML = '<div class="err">Vui lòng nhập Telegram / Zalo / SĐT để admin liên hệ khi đơn có vấn đề.</div>'; return; }
   const btn = $('submitOrder');
   btn.disabled = true; btn.textContent = 'Đang đặt đơn…';
   try {
     const j = await api('/api/orders', { method: 'POST', body: JSON.stringify({
       serviceId: s.id, link: $('orderLink').value.trim(),
       quantity: parseInt($('orderQty').value, 10), note: $('orderNote').value.trim(),
-      promoCode: $('orderPromo').value.trim(), contact: $('orderContact').value.trim(),
+      promoCode: $('orderPromo').value.trim(), contact: contactVal,
     }) });
     if (!j.ok) { $('orderMsg').innerHTML = `<div class="err">${j.error || 'Đặt đơn thất bại.'}</div>`; return; }
     const o = j.order;

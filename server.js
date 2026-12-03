@@ -344,6 +344,9 @@ app.post('/api/orders', async (req, res) => {
     if (!link || !/^https?:\/\/.+/i.test(String(link).trim())) {
       return res.status(400).json({ ok: false, error: 'Link không hợp lệ — dán link đầy đủ bắt đầu bằng http.' });
     }
+    if (!contact || !String(contact).trim()) {
+      return res.status(400).json({ ok: false, error: 'Vui lòng nhập Telegram / Zalo / SĐT để admin liên hệ khi đơn có vấn đề.' });
+    }
     if (!Number.isInteger(qty) || qty <= 0) {
       return res.status(400).json({ ok: false, error: 'Số lượng không hợp lệ.' });
     }
