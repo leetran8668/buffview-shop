@@ -161,6 +161,7 @@ code{background:#f3f4f6;border-radius:6px;padding:2px 6px}
 </header>
 
 <div class="wrap">
+  <div id="directOrderBanner" style="display:none;margin:0 0 12px;padding:12px 16px;border:1px solid #22c55e;border-radius:12px;background:#f0fdf4;font-size:15px"></div>
   <div class="promo-banner">
     <h2>🎉 MỞ BÁT — Giảm 20% đơn đầu tiên!</h2>
     <p>Nhập mã <span class="code">MOBAT</span> khi đặt đơn view / like / share / favorites để được giảm 20% — chỉ 10 suất đầu tiên (<b id="promoLeft">…</b>).<br>
@@ -437,8 +438,14 @@ async function loadServices() {
     const tgEl = $('trustTelegram');
     if (tgEl && p.telegram) {
       const h = p.telegram.replace(/^@/, '');
-      tgEl.innerHTML = `<a href="https://t.me/${h}" target="_blank" rel="noopener">${p.telegram}</a>`;
+      tgEl.innerHTML = `<a href="https://t.me/${h}" target="_blank" rel="noopener">${p.telegram}</a>`; } /* Banner đặt nhanh: Zalo trước (nhiều người dùng hơn), Telegram sau. Lấy từ cài đặt, không hard-code. */ 
+        const dobEl = $('directOrderBanner'); 
+        if (dobEl && (p.telegram || p.zalo)) { 
+                const parts = []; if (p.zalo) parts.push(`Zalo <a href="https://zalo.me/${zaloNum}" target="_blank" rel="noopener"><b>${p.zalo}</b></a>`); if (p.telegram) parts.push(`Telegram <a href="https://t.me/${tgHandle}" target="_blank" rel="noopener"><b>${p.telegram}</b></a>`); 
+                                                                                          dobEl.innerHTML = `⚡ <b>Đặt nhanh qua ${parts.join(' hoặc ')}</b> — không cần tạo tài khoản, không cần điền form. Nhắn tin, gửi link + số lượng, chuyển khoản rồi shop chạy luôn.`; 
+                                                                                          dobEl.style.display = '';
     }
+    
   }
   // Số đơn thật — chỉ hiện khi đã có đơn.
   try {
